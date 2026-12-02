@@ -569,8 +569,10 @@ button, input, select, textarea { font-family: inherit; }
 
 .app-shell {
   display: flex;
+  width: 100%;
   min-height: 100vh;
   background: var(--bg-page);
+  overflow-x: clip;
 }
 
 .sidebar {
@@ -964,20 +966,28 @@ body.sidebar-collapsed .sidebar {
 
 .main-content {
   flex: 1;
+  width: 100%;
   margin-left: var(--sidebar-w);
   min-width: 0;
   padding: 24px 28px 42px;
   background: var(--bg-page);
-  transition: margin-left 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: margin-left 0.26s cubic-bezier(0.4, 0, 0.2, 1), padding 0.26s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 body.sidebar-collapsed .main-content {
   margin-left: 0;
+  padding: 16px 16px 40px;
 }
 
 .content-container {
+  width: 100%;
   max-width: 1220px;
   margin: 0 auto;
+  transition: max-width 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body.sidebar-collapsed .content-container {
+  max-width: 100%;
 }
 
 .page-status-bar {
@@ -1090,6 +1100,11 @@ body.sidebar-collapsed .main-content {
   height: clamp(240px, 34vw, 370px);
   overflow: hidden;
   background: #0f172a;
+  transition: height 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body.sidebar-collapsed .hero-media {
+  height: clamp(280px, 42vw, 520px);
 }
 
 .hero-media > img {
