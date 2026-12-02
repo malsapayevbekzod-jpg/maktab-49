@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "updated_at": 1796196000,
+  "version": 6,
+  "updated_at": 1796228000,
   "users": [
     {
       "id": 1,
@@ -247,6 +247,106 @@
     { "id": 30, "class_name": "10-A", "day_of_week": 6, "lesson_number": 3, "time_range": "10:10 - 10:55", "subject": "Geometriya" },
     { "id": 31, "class_name": "10-A", "day_of_week": 6, "lesson_number": 4, "time_range": "11:00 - 11:45", "subject": "Ingliz tili" },
     { "id": 32, "class_name": "10-A", "day_of_week": 6, "lesson_number": 5, "time_range": "11:50 - 12:35", "subject": "Biologiya" }
+  ],
+  "announcements": [
+    {
+      "id": 1,
+      "title": "Maktabimizda fan to'garaklari faoliyat yuritmoqda",
+      "category": "O'quv jarayoni",
+      "date": "2026-12-02",
+      "body": "7–11-sinf o'quvchilari uchun Algebra (Do'shanov Nurgali), Ingliz tili (Jumanazarova Dinara) va Fizika (Iskandarov Xusin) fanlaridan bepul to'garaklar tashkil etilgan. Batafsil jadvalni 'To'garaklar' bo'limidan ko'rishingiz mumkin.",
+      "is_pinned": true,
+      "created_at": 1796228000
+    },
+    {
+      "id": 2,
+      "title": "49-maktabning rasmiy Instagram sahifasi ishga tushirildi",
+      "category": "E'lon",
+      "date": "2026-12-01",
+      "body": "Maktab hayotidagi barcha tadbirlar, bayramlar va o'quvchilarimiz ishtirokidagi videolarni @49_maktab_ellikqala rasmiy Instagram sahifasida hamda ushbu saytning Yangiliklar → Instagram bo'limida kuzatib boring.",
+      "is_pinned": false,
+      "created_at": 1796196000
+    }
+  ],
+  "achievements": [
+    {
+      "id": 1,
+      "title": "Fan olimpiadalari va bilimlar bellashuvi",
+      "recipient": "49-maktab iqtidorli o'quvchilari",
+      "level": "Tuman bosqichi",
+      "date": "2026-11-20",
+      "description": "Aniq va tabiiy fanlar hamda xorijiy tillar yo'nalishida maktabimiz o'quvchilari yuqori natijalarni qayd etib, tuman miqyosida faxrli o'rinlarni qo'lga kiritishdi.",
+      "image_path": "classroom.jpg",
+      "created_at": 1796228000
+    },
+    {
+      "id": 2,
+      "title": "\"Eng yaxshi kitobxon\" va ma'naviy-ma'rifiy tanlovlar",
+      "recipient": "Maktab axborot-kutubxona faollari",
+      "level": "Maktab va tuman",
+      "date": "2026-11-12",
+      "description": "O'quvchilar o'rtasida kitobxonlik madaniyatini rivojlantirish maqsadida o'tkazilgan tanlovlarda faol ishtirok etgan o'quvchilar faxriy yorliqlar bilan taqdirlandi.",
+      "image_path": "library.jpg",
+      "created_at": 1796196000
+    }
+  ],
+  "instagram_posts": [
+    {
+      "id": 1,
+      "title": "Ustozlar bayramiga bag'ishlangan video lavha",
+      "post_url": "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw",
+      "shortcode": "",
+      "media_type": "video",
+      "media_path": "uploads/ev_1795759291139.mp4",
+      "poster_path": "entrance.jpg",
+      "event_date": "2026-10-01",
+      "caption": "49-sonli maktab ustozlari bayramiga bag'ishlangan maxsus video lavha • @49_maktab_ellikqala",
+      "created_at": 1795759291
+    },
+    {
+      "id": 2,
+      "title": "49-maktab o'quvchilari tadbiri",
+      "post_url": "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw",
+      "shortcode": "",
+      "media_type": "video",
+      "media_path": "oquvchilar.mp4",
+      "poster_path": "yard.jpg",
+      "event_date": "2026-11-25",
+      "caption": "Maktabimiz o'quvchilari hayotidan qiziqarli videolavha • @49_maktab_ellikqala",
+      "created_at": 1795667400
+    }
+  ],
+  "clubs": [
+    {
+      "id": 1,
+      "subject": "Algebra",
+      "teacher_name": "Do'shanov Nurgali",
+      "days": "Dushanba, Juma",
+      "time_range": "14:30 – 16:30",
+      "grades": "7–11-sinflar",
+      "description": "Matematika va algebra fanidan chuqurlashtirilgan mashg'ulotlar, masala yechish va olimpiadaga tayyorgarlik.",
+      "accent_color": "blue"
+    },
+    {
+      "id": 2,
+      "subject": "Ingliz tili",
+      "teacher_name": "Jumanazarova Dinara",
+      "days": "Seshanba, Payshanba",
+      "time_range": "15:00 – 17:00",
+      "grades": "9–11-sinflar",
+      "description": "Ingliz tili grammatikasi, erkin so'zlashuv va milliy sertifikat hamda IELTSga tayyorgarlik darslari.",
+      "accent_color": "emerald"
+    },
+    {
+      "id": 3,
+      "subject": "Fizika",
+      "teacher_name": "Iskandarov Xusin",
+      "days": "Chorshanba, Shanba",
+      "time_range": "14:00 – 15:30",
+      "grades": "10–11-sinflar",
+      "description": "Fizika qonuniyatlari, amaliy masalalar va oliy ta'lim muassasalariga kirish imtihonlariga tayyorgarlik.",
+      "accent_color": "indigo"
+    }
   ],
   "appeals": [],
   "audit_logs": [

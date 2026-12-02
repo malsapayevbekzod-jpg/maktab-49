@@ -15,14 +15,14 @@
   --accent-indigo-border: #c7d2fe;
   --green-600: #5ea32b;
   --green-500: #7bc143;
-  --bg-page: #ffffff;
-  --bg-subtle: #f8fafc;
+  --bg-page: #f6f8fc;
+  --bg-subtle: #f1f5f9;
   --bg-surface: #ffffff;
   --bg-card: #ffffff;
   --bg-input: #f8fafc;
-  --bg-pill: #f1f5ff;
+  --bg-pill: #eef2ff;
   --bg-sidebar: #ffffff;
-  --sidebar-border: #e2e8f0;
+  --sidebar-border: #e5eaf2;
   --sidebar-text: #334155;
   --sidebar-muted: #64748b;
   --sidebar-hover: #f1f5f9;
@@ -31,16 +31,16 @@
   --text-main: #0f172a;
   --text-muted: #475569;
   --text-soft: #64748b;
-  --border: #e2e8f0;
-  --border-soft: #f1f5f9;
+  --border: #e5eaf2;
+  --border-soft: #eef2f7;
   --danger: #dc2626;
   --danger-bg: #fef2f2;
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
-  --shadow-lg: 0 18px 42px rgba(19, 31, 77, 0.12);
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 20px 44px rgba(19, 31, 77, 0.11);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
   --sidebar-w: 264px;
   --sidebar-rail-w: 66px;
 }
@@ -1139,14 +1139,18 @@ body.sidebar-collapsed .hero-media {
 }
 
 .hero-badge {
-  display: inline-block;
-  background: rgba(123, 193, 67, 0.94);
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  background: rgba(123, 193, 67, 0.95);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
-  padding: 4px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
 .hero-overlay h1 {
@@ -1200,6 +1204,12 @@ body.sidebar-collapsed .hero-media {
   display: flex;
   align-items: center;
   gap: 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .stat-icon-box {
@@ -2342,8 +2352,659 @@ body.sidebar-collapsed .hero-media {
   .phone-cards, .field-row-2, .feature-photo-pair { grid-template-columns: 1fr; }
   .passport-row { flex-direction: column; gap: 2px; }
   .passport-row dd { text-align: left; }
-  .gallery-grid, .leadership-grid { grid-template-columns: 1fr; }
+  .gallery-grid, .leadership-grid, .clubs-grid, .achievements-grid, .instagram-videos-grid { grid-template-columns: 1fr; }
+  .news-tabs-bar { gap: 6px; padding: 6px; }
+  .news-tab-btn { flex: 1 1 calc(50% - 6px); justify-content: center; padding: 10px 10px; font-size: 13px; }
+  .ig-profile-banner { flex-direction: column; align-items: flex-start; }
+  .ig-profile-actions { width: 100%; }
+  .ig-profile-actions > * { flex: 1; justify-content: center; }
   .hero-identity-row { flex-direction: column; align-items: flex-start; gap: 10px; }
   .lb-prev { left: 8px; }
   .lb-next { right: 8px; }
+}
+
+/* ==========================================================================
+   7. YANGILIKLAR (E'LONLAR, TADBIRLAR, YUTUQLAR, INSTAGRAM) & TO'GARAKLAR
+   ========================================================================== */
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.checkbox-inline input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent-indigo);
+}
+
+/* Bosh sahifa tezkor ko'rinish kartalari */
+.home-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-preview-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+  cursor: pointer;
+}
+
+.home-preview-item:hover {
+  border-color: var(--accent-indigo-border);
+  transform: translateY(-1px);
+}
+
+.home-preview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-preview-item strong {
+  font-size: 14.5px;
+  color: var(--navy-950);
+  line-height: 1.3;
+}
+
+.home-preview-item p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.home-club-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Yangiliklar 4 ta bo'lim tablari */
+.news-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+.news-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.news-tab-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--navy-950);
+}
+
+.news-tab-btn.active {
+  background: linear-gradient(135deg, #2b4494 0%, #4f46e5 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24);
+}
+
+.news-tab-btn.is-ig-tab.active {
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  box-shadow: 0 6px 16px rgba(221, 42, 123, 0.28);
+}
+
+.news-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.news-tab-btn.active .news-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* E'lonlar kartalari */
+.announcements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
+}
+
+.announcement-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.announcement-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.announcement-card.is-pinned {
+  border-left: 4px solid var(--accent-indigo);
+}
+
+.ann-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ann-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ann-cat-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-indigo-soft);
+  color: var(--accent-indigo);
+}
+
+.ann-pin-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.13);
+  color: #15803d;
+}
+
+[data-theme="dark"] .ann-pin-badge {
+  color: #4ade80;
+}
+
+.ann-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.announcement-card h4 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--navy-950);
+  line-height: 1.3;
+}
+
+.ann-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  white-space: pre-line;
+  flex: 1;
+}
+
+/* Yutuqlar kartalari */
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.achievement-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.achievement-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.ach-img-wrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ach-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.achievement-card:hover .ach-img-wrap img {
+  transform: scale(1.04);
+}
+
+.ach-level-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.94);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.ach-card-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.ach-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ach-recipient {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-indigo);
+}
+
+.ach-card-body h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--navy-950);
+  line-height: 1.3;
+}
+
+.ach-card-body p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  flex: 1;
+}
+
+/* Instagram profil banneri va videolari */
+.ig-profile-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(245, 133, 41, 0.08) 0%, rgba(221, 42, 123, 0.1) 52%, rgba(129, 52, 175, 0.09) 100%);
+  border: 1px solid rgba(221, 42, 123, 0.24);
+  margin-bottom: 20px;
+}
+
+.ig-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ig-avatar-ring {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  flex-shrink: 0;
+}
+
+.ig-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #ffffff;
+  object-fit: contain;
+  padding: 4px;
+}
+
+.ig-handle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.ig-handle-row strong {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--navy-950);
+}
+
+.ig-verified-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f58529, #dd2a7b);
+  color: #ffffff;
+}
+
+.ig-profile-left p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.ig-profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-ig-gradient {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none !important;
+  box-shadow: 0 6px 16px rgba(221, 42, 123, 0.28);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-ig-gradient:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.instagram-videos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 20px;
+}
+
+.ig-video-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ig-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ig-card-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ig-mini-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
+}
+
+.ig-mini-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #ffffff;
+  object-fit: contain;
+  padding: 2px;
+}
+
+.ig-card-user strong {
+  font-size: 13px;
+  color: var(--navy-950);
+}
+
+.ig-card-user span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.ig-media-box {
+  background: #0b1120;
+  position: relative;
+}
+
+.ig-media-box video {
+  width: 100%;
+  max-height: 430px;
+  display: block;
+  background: #000000;
+}
+
+.ig-embed-frame {
+  width: 100%;
+  height: 510px;
+  border: none;
+  display: block;
+  background: #ffffff;
+}
+
+.ig-card-footer {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.ig-card-footer h4 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--navy-950);
+}
+
+.ig-card-footer p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.ig-card-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* To'garaklar kartalari */
+.clubs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 20px;
+}
+
+.club-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.club-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.club-card-top {
+  padding: 18px 20px 15px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.club-blue { border-top: 4px solid #2563eb; }
+.club-emerald { border-top: 4px solid #10b981; }
+.club-indigo { border-top: 4px solid #6366f1; }
+.club-amber { border-top: 4px solid #f59e0b; }
+
+.club-subject-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--navy-950);
+}
+
+.club-grade-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.club-blue .club-grade-pill { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+.club-emerald .club-grade-pill { background: rgba(16, 185, 129, 0.14); color: #047857; }
+.club-indigo .club-grade-pill { background: rgba(99, 102, 241, 0.14); color: #4338ca; }
+.club-amber .club-grade-pill { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+
+[data-theme="dark"] .club-blue .club-grade-pill { color: #93c5fd; }
+[data-theme="dark"] .club-emerald .club-grade-pill { color: #6ee7b7; }
+[data-theme="dark"] .club-indigo .club-grade-pill { color: #a5b4fc; }
+[data-theme="dark"] .club-amber .club-grade-pill { color: #fcd34d; }
+
+.club-card-body {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.club-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.club-info-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  font-size: 13.5px;
+}
+
+.club-info-row svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent-indigo);
+  flex-shrink: 0;
+}
+
+.club-info-label {
+  color: var(--text-soft);
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.club-info-row strong {
+  color: var(--navy-950);
+  font-weight: 700;
+}
+
+.club-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  flex: 1;
 }

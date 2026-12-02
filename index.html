@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff" />
   <title>Maktab 49 — Ta'lim Platformasi | Ellikqal'a, Soribiy OFY</title>
   <link rel="icon" type="image/svg+xml" href="logo-49.svg" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
 
@@ -161,12 +161,20 @@
           <span class="nav-mini">Asosiy</span>
         </button>
 
-        <button type="button" class="nav-item" data-page="schedule">
+        <button type="button" class="nav-item" data-page="news">
           <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="13" y2="18"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
           </span>
-          <span class="nav-label">Dars jadvali</span>
-          <span class="nav-mini">Jadval</span>
+          <span class="nav-label">Yangiliklar</span>
+          <span class="nav-mini">Yangilik</span>
+        </button>
+
+        <button type="button" class="nav-item" data-page="clubs">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+          </span>
+          <span class="nav-label">To'garaklar</span>
+          <span class="nav-mini">To'garak</span>
         </button>
 
         <button type="button" class="nav-item" data-page="leadership">
@@ -199,14 +207,6 @@
           </span>
           <span class="nav-label">Sinf xonalari</span>
           <span class="nav-mini">Xonalar</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="events">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
-          </span>
-          <span class="nav-label">Tadbirlar</span>
-          <span class="nav-mini">Tadbir</span>
         </button>
 
         <button type="button" class="nav-item" data-page="location">
@@ -375,7 +375,7 @@
             <article class="card">
               <div class="card-head">
                 <h3>Maktab pasporti va ma'lumotlari</h3>
-                <button type="button" class="btn-outline-sm" data-goto="schedule">10-A dars jadvali</button>
+                <button type="button" class="btn-outline-sm" data-goto="news">Yangiliklar →</button>
               </div>
               <dl class="passport-list">
                 <div class="passport-row">
@@ -428,53 +428,156 @@
               <div class="mini-gallery-grid" id="home-mini-gallery"></div>
             </article>
           </div>
+
+          <!-- Tezkor ko'rinish: So'nggi yangiliklar & To'garaklar -->
+          <div class="two-col-grid" style="margin-top: 20px;">
+            <article class="card">
+              <div class="card-head">
+                <h3>So'nggi yangiliklar va e'lonlar</h3>
+                <button type="button" class="btn-outline-sm" data-goto="news">Barchasi →</button>
+              </div>
+              <div id="home-news-preview" class="home-preview-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h3>Faol fan to'garaklari</h3>
+                <button type="button" class="btn-outline-sm" data-goto="clubs">To'liq jadval →</button>
+              </div>
+              <div id="home-clubs-preview" class="home-preview-list"></div>
+            </article>
+          </div>
         </section>
 
-        <!-- ========== SAHIFA 2: DARS JADVALI (KUNLIK VA HAFTALIK — 10-A SINF) ========== -->
-        <section id="page-schedule" class="page-section">
-          <div class="schedule-topbar">
-            <div class="schedule-tabs" role="tablist" aria-label="Dars jadvali ko'rinishi">
-              <button type="button" class="sched-tab active" data-sched-view="daily" role="tab" aria-selected="true">
-                Kunlik dars jadvali
-              </button>
-              <button type="button" class="sched-tab" data-sched-view="weekly" role="tab" aria-selected="false">
-                Haftalik dars jadvali
-              </button>
-            </div>
-            <div class="schedule-meta-right">
-              <span class="class-pill">10-A sinf</span>
-              <span class="sched-hint-note admin-only hidden">Tahrirlash uchun fan ustiga bosing</span>
-            </div>
+        <!-- ========== SAHIFA 2: YANGILIKLAR (E'LONLAR, TADBIRLAR, YUTUQLAR, INSTAGRAM) ========== -->
+        <section id="page-news" class="page-section">
+          <div class="cloud-banner admin-only hidden" data-cloud-banner>
+            <span data-cloud-status-text>Barcha qurilmalarda ko'rinishi uchun Boshqaruv bo'limida GitHub bulut kalitini bir marta ulang.</span>
+            <button type="button" class="btn-outline-sm" data-goto="security">Sozlash →</button>
           </div>
 
-          <!-- 1) KUNLIK DARS JADVALI -->
-          <div id="schedule-daily-panel" class="sched-panel active">
-            <!-- 7 kunlik tanlov kartalari (Dush ... Yak) -->
-            <div id="daily-day-strip" class="day-strip" role="tablist" aria-label="Hafta kunlari"></div>
+          <!-- Yangiliklar ichki bo'limlari (Tablar) -->
+          <div class="news-tabs-bar" role="tablist" aria-label="Yangiliklar bo'limlari">
+            <button type="button" class="news-tab-btn active" data-news-tab="announcements" role="tab" aria-selected="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              <span>E'lonlar</span>
+              <span class="news-tab-count" id="news-count-announcements">0</span>
+            </button>
+            <button type="button" class="news-tab-btn" data-news-tab="events" role="tab" aria-selected="false">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+              <span>Tadbirlar</span>
+              <span class="news-tab-count" id="news-count-events">0</span>
+            </button>
+            <button type="button" class="news-tab-btn" data-news-tab="achievements" role="tab" aria-selected="false">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span>Yutuqlar</span>
+              <span class="news-tab-count" id="news-count-achievements">0</span>
+            </button>
+            <button type="button" class="news-tab-btn is-ig-tab" data-news-tab="instagram" role="tab" aria-selected="false">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              <span>Instagram</span>
+              <span class="news-tab-count" id="news-count-instagram">0</span>
+            </button>
+          </div>
 
-            <!-- Jadval kartasi (rasmdagidek toza gorizontal ko'rinish, telefonda vertikal) -->
-            <div class="daily-board-card">
-              <div id="daily-board-caption" class="daily-board-caption">
-                10-A sinf — kunlik dars jadvali
+          <!-- 1) E'LONLAR -->
+          <div id="news-panel-announcements" class="news-subpanel active">
+            <div class="toolbar-card">
+              <div>
+                <h3 style="margin:0 0 2px;font-size:17.5px;color:var(--navy-950);">Maktab e'lonlari va xabarlar</h3>
+                <p style="margin:0;color:var(--text-soft);font-size:13.5px;">O'quvchilar, ota-onalar va pedagoglar uchun muhim rasmiy xabarlar.</p>
               </div>
-              <div id="daily-board-body" class="daily-board-body"></div>
+              <button type="button" id="open-add-announcement-btn" class="btn-primary admin-only hidden">
+                + E'lon qo'shish
+              </button>
             </div>
-
-            <div class="schedule-footnote">
-              Maktab 49 o'quv rejasi asosida 10-A sinf uchun kunlik dars vaqtlari va fanlar jadvali.
-            </div>
+            <div id="announcements-grid" class="announcements-grid"></div>
           </div>
 
-          <!-- 2) HAFTALIK DARS JADVALI -->
-          <div id="schedule-weekly-panel" class="sched-panel hidden">
-            <div class="weekly-board-card">
-              <div class="daily-board-caption">
-                10-A sinf — to'liq haftalik dars jadvali (Dushanba – Shanba)
+          <!-- 2) TADBIRLAR (RASM VA VIDEO YUKLASH BILAN) -->
+          <div id="news-panel-events" class="news-subpanel hidden">
+            <div class="toolbar-card">
+              <div class="filter-bar" id="events-filters" style="margin-bottom:0;">
+                <button type="button" class="filter-chip active" data-ev-filter="all">Barchasi</button>
+                <button type="button" class="filter-chip" data-ev-filter="photo">Rasmlar</button>
+                <button type="button" class="filter-chip" data-ev-filter="video">Videolar</button>
               </div>
-              <div id="weekly-board-desktop" class="weekly-table-wrap"></div>
-              <div id="weekly-board-mobile" class="weekly-mobile-cards"></div>
+              <div class="events-upload-actions admin-only hidden">
+                <button type="button" id="open-upload-event-photo-btn" class="btn-primary">
+                  + Rasm yuklash
+                </button>
+                <button type="button" id="open-upload-event-video-btn" class="btn-emaktab-green" style="height:42px;min-width:0;padding:0 18px;font-size:14px;">
+                  + Video yuklash
+                </button>
+              </div>
             </div>
+            <div id="events-grid" class="events-grid"></div>
           </div>
+
+          <!-- 3) YUTUQLAR -->
+          <div id="news-panel-achievements" class="news-subpanel hidden">
+            <div class="toolbar-card">
+              <div>
+                <h3 style="margin:0 0 2px;font-size:17.5px;color:var(--navy-950);">Maktabimiz yutuqlari va g'alabalari</h3>
+                <p style="margin:0;color:var(--text-soft);font-size:13.5px;">Olimpiada, tanlovlar va sport musobaqalaridagi faxrli natijalar.</p>
+              </div>
+              <button type="button" id="open-add-achievement-btn" class="btn-primary admin-only hidden">
+                + Yutuq qo'shish
+              </button>
+            </div>
+            <div id="achievements-grid" class="achievements-grid"></div>
+          </div>
+
+          <!-- 4) INSTAGRAM VIDEOLARI -->
+          <div id="news-panel-instagram" class="news-subpanel hidden">
+            <div class="ig-profile-banner">
+              <div class="ig-profile-left">
+                <div class="ig-avatar-ring">
+                  <img src="logo-49.svg" alt="49-maktab Instagram" />
+                </div>
+                <div>
+                  <div class="ig-handle-row">
+                    <strong>@49_maktab_ellikqala</strong>
+                    <span class="ig-verified-pill">Rasmiy sahifa</span>
+                  </div>
+                  <p>49-sonli umumiy o'rta ta'lim maktabining Instagram'dagi videolari va Reels lavhalari to'g'ridan-to'g'ri saytda!</p>
+                </div>
+              </div>
+              <div class="ig-profile-actions">
+                <button type="button" id="open-add-instagram-btn" class="btn-primary admin-only hidden">
+                  + Instagram video qo'shish
+                </button>
+                <a
+                  class="btn-ig-gradient"
+                  href="https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                  Instagram'da ochish →
+                </a>
+              </div>
+            </div>
+            <div id="instagram-grid" class="instagram-videos-grid"></div>
+          </div>
+        </section>
+
+        <!-- ========== SAHIFA 2B: TO'GARAKLAR ========== -->
+        <section id="page-clubs" class="page-section">
+          <div class="cloud-banner admin-only hidden" data-cloud-banner>
+            <span data-cloud-status-text>Barcha qurilmalarda ko'rinishi uchun Boshqaruv bo'limida GitHub bulut kalitini bir marta ulang.</span>
+            <button type="button" class="btn-outline-sm" data-goto="security">Sozlash →</button>
+          </div>
+          <div class="toolbar-card">
+            <div>
+              <h3 style="margin:0 0 2px;font-size:18px;color:var(--navy-950);">Maktab fan to'garaklari jadvali</h3>
+              <p style="margin:0;color:var(--text-soft);font-size:13.5px;">O'quvchilar uchun qo'shimcha fan mashg'ulotlari kunlari, vaqtlari va mas'ul ustozlar.</p>
+            </div>
+            <button type="button" id="open-add-club-btn" class="btn-primary admin-only hidden">
+              + To'garak qo'shish
+            </button>
+          </div>
+          <div id="clubs-grid" class="clubs-grid"></div>
         </section>
 
         <!-- ========== SAHIFA 3: RAHBARIYAT ========== -->
@@ -609,30 +712,6 @@
             </button>
           </div>
           <div id="gallery-grid" class="gallery-grid"></div>
-        </section>
-
-        <!-- ========== SAHIFA 6B: TADBIRLAR (RASM VA VIDEO YUKLASH BILAN) ========== -->
-        <section id="page-events" class="page-section">
-          <div id="events-cloud-banner" class="cloud-banner admin-only hidden">
-            <span id="events-cloud-status-text">Barcha qurilmalarda ko'rinishi uchun Boshqaruv bo'limida GitHub bulut kalitini bir marta ulang.</span>
-            <button type="button" class="btn-outline-sm" data-goto="security">Sozlash →</button>
-          </div>
-          <div class="toolbar-card">
-            <div class="filter-bar" id="events-filters" style="margin-bottom:0;">
-              <button type="button" class="filter-chip active" data-ev-filter="all">Barchasi</button>
-              <button type="button" class="filter-chip" data-ev-filter="photo">Rasmlar</button>
-              <button type="button" class="filter-chip" data-ev-filter="video">Videolar</button>
-            </div>
-            <div class="events-upload-actions admin-only hidden">
-              <button type="button" id="open-upload-event-photo-btn" class="btn-primary">
-                + Rasm yuklash
-              </button>
-              <button type="button" id="open-upload-event-video-btn" class="btn-emaktab-green" style="height:42px;min-width:0;padding:0 18px;font-size:14px;">
-                + Video yuklash
-              </button>
-            </div>
-          </div>
-          <div id="events-grid" class="events-grid"></div>
         </section>
 
         <!-- ========== SAHIFA 7: MAKTAB LOKATSIYASI ========== -->
@@ -1044,30 +1123,185 @@
     </div>
   </div>
 
-  <!-- 3. Dars jadvali katakchasini tahrirlash modali (Admin/Direktor) -->
-  <div id="schedule-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sched-modal-title">
-    <div class="modal-backdrop" data-close-modal="schedule-modal"></div>
+  <!-- 3. E'lon qo'shish / tahrirlash modali -->
+  <div id="announcement-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ann-modal-title">
+    <div class="modal-backdrop" data-close-modal="announcement-modal"></div>
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3 id="sched-modal-title">Darsni tahrirlash (10-A sinf)</h3>
-        <button type="button" class="modal-close" data-close-modal="schedule-modal">&times;</button>
+        <h3 id="ann-modal-title">Yangi e'lon qo'shish</h3>
+        <button type="button" class="modal-close" data-close-modal="announcement-modal">&times;</button>
       </div>
-      <form id="schedule-edit-form" class="modal-body stacked-form">
-        <input type="hidden" id="sf-class" value="10-A" />
-        <input type="hidden" id="sf-day" value="1" />
-        <input type="hidden" id="sf-lesson" value="1" />
-        <div id="sf-error" class="alert-box alert-error hidden"></div>
+      <form id="announcement-form" class="modal-body stacked-form">
+        <input type="hidden" id="ann-id" value="" />
+        <div id="ann-error" class="alert-box alert-error hidden"></div>
         <div class="field">
-          <label for="sf-time">Dars vaqti</label>
-          <input id="sf-time" type="text" required placeholder="08:30 - 09:15" />
+          <label for="ann-title">E'lon sarlavhasi</label>
+          <input id="ann-title" type="text" required placeholder="Masalan: Ota-onalar yig'ilishi haqida" />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="ann-category">Bo'lim</label>
+            <input id="ann-category" type="text" value="E'lon" placeholder="E'lon, O'quv jarayoni..." />
+          </div>
+          <div class="field">
+            <label for="ann-date">Sana</label>
+            <input id="ann-date" type="date" />
+          </div>
         </div>
         <div class="field">
-          <label for="sf-subject">Fan nomi (o'chirish uchun bo'sh qoldiring)</label>
-          <input id="sf-subject" type="text" placeholder="Masalan: Algebra" />
+          <label for="ann-body">E'lon matni</label>
+          <textarea id="ann-body" rows="4" required placeholder="Batafsil ma'lumot kiriting..."></textarea>
+        </div>
+        <label class="checkbox-inline">
+          <input id="ann-pinned" type="checkbox" />
+          <span>Muhim e'lon sifatida yuqorida ko'rsatish</span>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline-sm" data-close-modal="announcement-modal">Bekor qilish</button>
+          <button type="submit" id="ann-submit-btn" class="btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3B. Yutuq qo'shish / tahrirlash modali -->
+  <div id="achievement-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ach-modal-title">
+    <div class="modal-backdrop" data-close-modal="achievement-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="ach-modal-title">Yangi yutuq qo'shish</h3>
+        <button type="button" class="modal-close" data-close-modal="achievement-modal">&times;</button>
+      </div>
+      <form id="achievement-form" class="modal-body stacked-form">
+        <input type="hidden" id="ach-id" value="" />
+        <div id="ach-error" class="alert-box alert-error hidden"></div>
+        <div class="field">
+          <label for="ach-title">Yutuq nomi</label>
+          <input id="ach-title" type="text" required placeholder="Masalan: Matematika olimpiadasi 1-o'rin" />
+        </div>
+        <div class="field">
+          <label for="ach-recipient">G'olib (o'quvchi / jamoa / ustoz)</label>
+          <input id="ach-recipient" type="text" required placeholder="Masalan: 10-A sinf o'quvchisi ..." />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="ach-level">Bosqich / Daraja</label>
+            <input id="ach-level" type="text" value="Tuman bosqichi" placeholder="Tuman / Viloyat / Respublika" />
+          </div>
+          <div class="field">
+            <label for="ach-date">Sana</label>
+            <input id="ach-date" type="date" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ach-desc">Qisqacha ma'lumot</label>
+          <textarea id="ach-desc" rows="3" required placeholder="Yutuq tafsilotlari..."></textarea>
+        </div>
+        <div class="field">
+          <label for="ach-file">Rasm yoki diplom (ixtiyoriy)</label>
+          <input id="ach-file" type="file" accept="image/*" />
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-outline-sm" data-close-modal="schedule-modal">Bekor qilish</button>
-          <button type="submit" class="btn-primary">Saqlash</button>
+          <button type="button" class="btn-outline-sm" data-close-modal="achievement-modal">Bekor qilish</button>
+          <button type="submit" id="ach-submit-btn" class="btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3C. Instagram video qo'shish modali (Havola yoki MP4) -->
+  <div id="instagram-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ig-modal-title">
+    <div class="modal-backdrop" data-close-modal="instagram-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="ig-modal-title">Instagram videosini saytga qo'shish</h3>
+        <button type="button" class="modal-close" data-close-modal="instagram-modal">&times;</button>
+      </div>
+      <form id="instagram-form" class="modal-body stacked-form">
+        <div id="ig-error" class="alert-box alert-error hidden"></div>
+        <div class="field">
+          <label for="ig-title">Video sarlavhasi</label>
+          <input id="ig-title" type="text" required placeholder="Masalan: Maktabimizdagi bayram lavhasi" />
+        </div>
+        <div class="field">
+          <label for="ig-url">Instagram Reel yoki Post havolasi (tavsiya etiladi)</label>
+          <input id="ig-url" type="url" placeholder="https://www.instagram.com/reel/... yoki /p/..." />
+        </div>
+        <div class="field">
+          <label for="ig-file">Yoki video fayl yuklash (MP4/WEBM — ixtiyoriy, havola o'rniga)</label>
+          <input id="ig-file" type="file" accept="video/mp4,video/webm,video/*" />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="ig-date">Sana</label>
+            <input id="ig-date" type="date" />
+          </div>
+          <div class="field">
+            <label for="ig-caption">Qisqacha izoh</label>
+            <input id="ig-caption" type="text" placeholder="@49_maktab_ellikqala" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline-sm" data-close-modal="instagram-modal">Bekor qilish</button>
+          <button type="submit" id="ig-submit-btn" class="btn-primary">Saytga joylash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3D. To'garak qo'shish / tahrirlash modali -->
+  <div id="club-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="club-modal-title">
+    <div class="modal-backdrop" data-close-modal="club-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="club-modal-title">Yangi to'garak qo'shish</h3>
+        <button type="button" class="modal-close" data-close-modal="club-modal">&times;</button>
+      </div>
+      <form id="club-form" class="modal-body stacked-form">
+        <input type="hidden" id="club-id" value="" />
+        <div id="club-error" class="alert-box alert-error hidden"></div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="club-subject">Fan / To'garak nomi</label>
+            <input id="club-subject" type="text" required placeholder="Masalan: Algebra" />
+          </div>
+          <div class="field">
+            <label for="club-teacher">Fan o'qituvchisi</label>
+            <input id="club-teacher" type="text" required placeholder="Masalan: Do'shanov Nurgali" />
+          </div>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="club-days">O'tkazilish kunlari</label>
+            <input id="club-days" type="text" required placeholder="Dushanba, Juma" />
+          </div>
+          <div class="field">
+            <label for="club-time">Vaqti</label>
+            <input id="club-time" type="text" required placeholder="14:30 – 16:30" />
+          </div>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="club-grades">Qaysi sinflar uchun</label>
+            <input id="club-grades" type="text" required placeholder="7–11-sinflar" />
+          </div>
+          <div class="field">
+            <label for="club-color">Karta rangi</label>
+            <select id="club-color">
+              <option value="blue">Ko'k (Matematika / Aniq fanlar)</option>
+              <option value="emerald">Yashil (Tillar / Tabiiy fanlar)</option>
+              <option value="indigo">Binafsha (Fizika / IT)</option>
+              <option value="amber">Oltin (Sport / San'at)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="club-desc">Qisqacha izoh</label>
+          <textarea id="club-desc" rows="2" placeholder="To'garak maqsadi va yo'nalishi..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline-sm" data-close-modal="club-modal">Bekor qilish</button>
+          <button type="submit" id="club-submit-btn" class="btn-primary">Saqlash</button>
         </div>
       </form>
     </div>
@@ -1195,6 +1429,6 @@
 
   <div id="global-toast" class="global-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

@@ -425,7 +425,10 @@
   async function syncStoreToGitHub(store, commitMsg = "Update Maktab 49 site data", extraFiles = {}) {
     if (!useStaticMode) return false;
     const token = getGitHubToken();
-    if (!token) return false;
+    if (!token) {
+      showToast("Faqat shu qurilmada saqlandi. Hamma ko'rishi uchun Boshqaruv → GitHub kalitini ulang!", "error");
+      return false;
+    }
     store.updated_at = Math.floor(Date.now() / 1000);
     saveLocalStore(store);
     const jsonStr = JSON.stringify(store, null, 2);
@@ -436,7 +439,7 @@
   }
 
   async function fetchCloudDataOnLoad() {
-    // 1) Avval 0-soniyali yangi GitHub API contents/data.json (login/parol o'zgarsa darhol boshqa qurilmalarga o'tadi!)
+    // 1) Avval 0-soniyali yangi GitHub API contents/data.json (admin o'zgarishi darhol hamma qurilmaga chiqadi!)
     try {
       const token = getGitHubToken();
       const headers = { Accept: "application/vnd.github+json" };
@@ -457,9 +460,10 @@
       }
     } catch { /* fallback pastda */ }
 
-    // 2) Zaxira: raw.githubusercontent.com va lokal data.json
+    // 2) Zaxira: raw.githubusercontent.com, jsDelivr va lokal data.json
     const urls = [
       `${GH_RAW_BASE}/data.json?t=${Date.now()}`,
+      `${GH_CDN_BASE}/data.json?t=${Date.now()}`,
       `data.json?t=${Date.now()}`,
     ];
     for (const u of urls) {
@@ -478,10 +482,20 @@
 
   function mergeRemoteStore(remote) {
     const local = loadLocalStoreRaw();
+    const seed = getSeedData();
+    if (!Array.isArray(remote.announcements)) remote.announcements = seed.announcements;
+    if (!Array.isArray(remote.achievements)) remote.achievements = seed.achievements;
+    if (!Array.isArray(remote.instagram_posts)) remote.instagram_posts = seed.instagram_posts;
+    if (!Array.isArray(remote.clubs)) remote.clubs = seed.clubs;
+
     if (!local || (remote.updated_at || 0) >= (local.updated_at || 0)) {
       saveLocalStore(remote);
     } else {
       local.users = remote.users;
+      if (!Array.isArray(local.announcements)) local.announcements = remote.announcements;
+      if (!Array.isArray(local.achievements)) local.achievements = remote.achievements;
+      if (!Array.isArray(local.instagram_posts)) local.instagram_posts = remote.instagram_posts;
+      if (!Array.isArray(local.clubs)) local.clubs = remote.clubs;
       saveLocalStore(local);
     }
   }
@@ -507,8 +521,8 @@
   function getSeedData() {
     const now = Math.floor(Date.now() / 1000);
     return {
-      version: 5,
-      updated_at: 1796196000,
+      version: 6,
+      updated_at: 1796228000,
       users: [
         {
           id: 1,
@@ -659,6 +673,106 @@
         { id: 31, class_name: "10-A", day_of_week: 6, lesson_number: 4, time_range: "11:00 - 11:45", subject: "Ingliz tili" },
         { id: 32, class_name: "10-A", day_of_week: 6, lesson_number: 5, time_range: "11:50 - 12:35", subject: "Biologiya" },
       ],
+      announcements: [
+        {
+          id: 1,
+          title: "Maktabimizda fan to'garaklari faoliyat yuritmoqda",
+          category: "O'quv jarayoni",
+          date: "2026-12-02",
+          body: "7–11-sinf o'quvchilari uchun Algebra (Do'shanov Nurgali), Ingliz tili (Jumanazarova Dinara) va Fizika (Iskandarov Xusin) fanlaridan bepul to'garaklar tashkil etilgan. Batafsil jadvalni 'To'garaklar' bo'limidan ko'rishingiz mumkin.",
+          is_pinned: true,
+          created_at: now,
+        },
+        {
+          id: 2,
+          title: "49-maktabning rasmiy Instagram sahifasi ishga tushirildi",
+          category: "E'lon",
+          date: "2026-12-01",
+          body: "Maktab hayotidagi barcha tadbirlar, bayramlar va o'quvchilarimiz ishtirokidagi videolarni @49_maktab_ellikqala rasmiy Instagram sahifasida hamda ushbu saytning Yangiliklar → Instagram bo'limida kuzatib boring.",
+          is_pinned: false,
+          created_at: now,
+        },
+      ],
+      achievements: [
+        {
+          id: 1,
+          title: "Fan olimpiadalari va bilimlar bellashuvi",
+          recipient: "49-maktab iqtidorli o'quvchilari",
+          level: "Tuman bosqichi",
+          date: "2026-11-20",
+          description: "Aniq va tabiiy fanlar hamda xorijiy tillar yo'nalishida maktabimiz o'quvchilari yuqori natijalarni qayd etib, tuman miqyosida faxrli o'rinlarni qo'lga kiritishdi.",
+          image_path: "classroom.jpg",
+          created_at: now,
+        },
+        {
+          id: 2,
+          title: "\"Eng yaxshi kitobxon\" va ma'naviy-ma'rifiy tanlovlar",
+          recipient: "Maktab axborot-kutubxona faollari",
+          level: "Maktab va tuman",
+          date: "2026-11-12",
+          description: "O'quvchilar o'rtasida kitobxonlik madaniyatini rivojlantirish maqsadida o'tkazilgan tanlovlarda faol ishtirok etgan o'quvchilar faxriy yorliqlar bilan taqdirlandi.",
+          image_path: "library.jpg",
+          created_at: now,
+        },
+      ],
+      instagram_posts: [
+        {
+          id: 1,
+          title: "Ustozlar bayramiga bag'ishlangan video lavha",
+          post_url: "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw",
+          shortcode: "",
+          media_type: "video",
+          media_path: "uploads/ev_1795759291139.mp4",
+          poster_path: "entrance.jpg",
+          event_date: "2026-10-01",
+          caption: "49-sonli maktab ustozlari bayramiga bag'ishlangan maxsus video lavha • @49_maktab_ellikqala",
+          created_at: now,
+        },
+        {
+          id: 2,
+          title: "49-maktab o'quvchilari tadbiri",
+          post_url: "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw",
+          shortcode: "",
+          media_type: "video",
+          media_path: "oquvchilar.mp4",
+          poster_path: "yard.jpg",
+          event_date: "2026-11-25",
+          caption: "Maktabimiz o'quvchilari hayotidan qiziqarli videolavha • @49_maktab_ellikqala",
+          created_at: now,
+        },
+      ],
+      clubs: [
+        {
+          id: 1,
+          subject: "Algebra",
+          teacher_name: "Do'shanov Nurgali",
+          days: "Dushanba, Juma",
+          time_range: "14:30 – 16:30",
+          grades: "7–11-sinflar",
+          description: "Matematika va algebra fanidan chuqurlashtirilgan mashg'ulotlar, masala yechish va olimpiadaga tayyorgarlik.",
+          accent_color: "blue",
+        },
+        {
+          id: 2,
+          subject: "Ingliz tili",
+          teacher_name: "Jumanazarova Dinara",
+          days: "Seshanba, Payshanba",
+          time_range: "15:00 – 17:00",
+          grades: "9–11-sinflar",
+          description: "Ingliz tili grammatikasi, erkin so'zlashuv va milliy sertifikat hamda IELTSga tayyorgarlik darslari.",
+          accent_color: "emerald",
+        },
+        {
+          id: 3,
+          subject: "Fizika",
+          teacher_name: "Iskandarov Xusin",
+          days: "Chorshanba, Shanba",
+          time_range: "14:00 – 15:30",
+          grades: "10–11-sinflar",
+          description: "Fizika qonuniyatlari, amaliy masalalar va oliy ta'lim muassasalariga kirish imtihonlariga tayyorgarlik.",
+          accent_color: "indigo",
+        },
+      ],
       appeals: [],
       audit_logs: [
         {
@@ -692,7 +806,12 @@
   function loadLocalStore() {
     const existing = loadLocalStoreRaw();
     if (existing) {
-      if (!Array.isArray(existing.events)) existing.events = getSeedData().events;
+      const seed = getSeedData();
+      if (!Array.isArray(existing.events)) existing.events = seed.events;
+      if (!Array.isArray(existing.announcements)) existing.announcements = seed.announcements;
+      if (!Array.isArray(existing.achievements)) existing.achievements = seed.achievements;
+      if (!Array.isArray(existing.instagram_posts)) existing.instagram_posts = seed.instagram_posts;
+      if (!Array.isArray(existing.clubs)) existing.clubs = seed.clubs;
       return existing;
     }
     const seed = getSeedData();
@@ -887,7 +1006,10 @@
         teachers: store.teachers,
         gallery: store.gallery,
         events: store.events,
-        schedule: store.schedule,
+        announcements: store.announcements || [],
+        achievements: store.achievements || [],
+        instagram_posts: store.instagram_posts || [],
+        clubs: store.clubs || [],
         appeals: isManager ? store.appeals : [],
       };
     }
@@ -1093,6 +1215,119 @@
       return { ok: true, schedule: store.schedule };
     }
 
+    if (url === "/api/announcements" && method === "POST") {
+      if (!body.title || !body.body) throw new Error("Sarlavha va matnni to'ldiring.");
+      if (!Array.isArray(store.announcements)) store.announcements = [];
+      store.announcements.unshift({
+        id: Date.now(),
+        title: String(body.title).trim(),
+        category: String(body.category || "E'lon").trim() || "E'lon",
+        date: String(body.date || new Date().toISOString().slice(0, 10)).trim(),
+        body: String(body.body).trim(),
+        is_pinned: Boolean(body.is_pinned),
+        created_at: Math.floor(Date.now() / 1000),
+      });
+      addAudit(store, "ANNOUNCEMENT_ADD", sess.user.username, `Yangi e'lon: ${body.title}`, "info");
+      saveLocalStore(store);
+      await syncStoreToGitHub(store, `Add announcement: ${body.title}`);
+      return { ok: true, announcements: store.announcements };
+    }
+
+    if (url.startsWith("/api/announcements/") && method === "PUT") {
+      const id = Number(url.split("/").pop());
+      const item = (store.announcements || []).find((x) => x.id === id);
+      if (!item) throw new Error("E'lon topilmadi.");
+      item.title = String(body.title || item.title).trim();
+      item.category = String(body.category || "E'lon").trim() || "E'lon";
+      item.date = String(body.date || item.date).trim();
+      item.body = String(body.body || item.body).trim();
+      item.is_pinned = Boolean(body.is_pinned);
+      addAudit(store, "ANNOUNCEMENT_UPDATE", sess.user.username, `E'lon tahrirlandi: ${item.title}`, "info");
+      saveLocalStore(store);
+      await syncStoreToGitHub(store, `Update announcement: ${item.title}`);
+      return { ok: true, announcements: store.announcements };
+    }
+
+    if (url.startsWith("/api/announcements/") && method === "DELETE") {
+      const id = Number(url.split("/").pop());
+      store.announcements = (store.announcements || []).filter((x) => x.id !== id);
+      addAudit(store, "ANNOUNCEMENT_DELETE", sess.user.username, `E'lon #${id} o'chirildi.`, "warning");
+      saveLocalStore(store);
+      await syncStoreToGitHub(store, "Delete announcement");
+      return { ok: true, announcements: store.announcements };
+    }
+
+    if (url.startsWith("/api/achievements/") && method === "DELETE") {
+      const id = Number(url.split("/").pop());
+      const ach = (store.achievements || []).find((x) => x.id === id);
+      if (ach && typeof ach.image_path === "string" && ach.image_path.startsWith("idb://")) {
+        await deleteBlobFromIDB(ach.image_path.slice(6));
+      }
+      store.achievements = (store.achievements || []).filter((x) => x.id !== id);
+      addAudit(store, "ACHIEVEMENT_DELETE", sess.user.username, `Yutuq #${id} o'chirildi.`, "warning");
+      saveLocalStore(store);
+      await syncStoreToGitHub(store, "Delete achievement");
+      return { ok: true, achievements: store.achievements };
+    }
+
+    if (url.startsWith("/api/instagram/") && method === "DELETE") {
+      const id = Number(url.split("/").pop());
+      const ig = (store.instagram_posts || []).find((x) => x.id === id);
+      if (ig && typeof ig.media_path === "string" && ig.media_path.startsWith("idb://")) {
+        await deleteBlobFromIDB(ig.media_path.slice(6));
+      }
+      store.instagram_posts = (store.instagram_posts || []).filter((x) => x.id !== id);
+      addAudit(store, "INSTAGRAM_DELETE", sess.user.username, `Instagram video #${id} o'chirildi.`, "warning");
+      saveLocalStore(store);
+      await syncStoreToGitHub(store, "Delete Instagram post");
+      return { ok: true, instagram_posts: store.instagram_posts };
+    }
+
+    if (url === "/api/clubs" && method === "POST") {
+      if (!body.subject || !body.teacher_name) throw new Error("Fan nomi va o'qituvchini kiriting.");
+      if (!Array.isArray(store.clubs)) store.clubs = [];
+      store.clubs.push({
+        id: Date.now(),
+        subject: String(body.subject).trim(),
+        teacher_name: String(body.teacher_name).trim(),
+        days: String(body.days || "").trim(),
+        time_range: String(body.time_range || "").trim(),
+        grades: String(body.grades || "").trim(),
+        description: String(body.description || "").trim(),
+        accent_color: String(body.accent_color || "blue").trim(),
+      });
+      addAudit(store, "CLUB_ADD", sess.user.username, `Yangi to'garak: ${body.subject}`, "info");
+      saveLocalStore(store);
+      await syncStoreToGitHub(store, `Add club: ${body.subject}`);
+      return { ok: true, clubs: store.clubs };
+    }
+
+    if (url.startsWith("/api/clubs/") && method === "PUT") {
+      const id = Number(url.split("/").pop());
+      const item = (store.clubs || []).find((x) => x.id === id);
+      if (!item) throw new Error("To'garak topilmadi.");
+      item.subject = String(body.subject || item.subject).trim();
+      item.teacher_name = String(body.teacher_name || item.teacher_name).trim();
+      item.days = String(body.days || "").trim();
+      item.time_range = String(body.time_range || "").trim();
+      item.grades = String(body.grades || "").trim();
+      item.description = String(body.description || "").trim();
+      item.accent_color = String(body.accent_color || "blue").trim();
+      addAudit(store, "CLUB_UPDATE", sess.user.username, `To'garak tahrirlandi: ${item.subject}`, "info");
+      saveLocalStore(store);
+      await syncStoreToGitHub(store, `Update club: ${item.subject}`);
+      return { ok: true, clubs: store.clubs };
+    }
+
+    if (url.startsWith("/api/clubs/") && method === "DELETE") {
+      const id = Number(url.split("/").pop());
+      store.clubs = (store.clubs || []).filter((x) => x.id !== id);
+      addAudit(store, "CLUB_DELETE", sess.user.username, `To'garak #${id} o'chirildi.`, "warning");
+      saveLocalStore(store);
+      await syncStoreToGitHub(store, "Delete club");
+      return { ok: true, clubs: store.clubs };
+    }
+
     if (url.startsWith("/api/events/") && method === "DELETE") {
       const id = Number(url.split("/").pop());
       const ev = store.events.find((x) => x.id === id);
@@ -1146,13 +1381,14 @@
     teachers: [],
     gallery: [],
     events: [],
-    schedule: [],
+    announcements: [],
+    achievements: [],
+    instagramPosts: [],
+    clubs: [],
     appeals: [],
     auditLogs: [],
     currentPage: "home",
-    scheduleView: "daily",
-    selectedDay: getInitialSchoolDay(),
-    selectedClass: "10-A",
+    newsTab: "announcements",
     galleryFilter: "all",
     eventsFilter: "all",
     lightboxItems: [],
@@ -1161,12 +1397,12 @@
 
   const PAGE_TITLES = {
     home: "Bosh sahifa",
-    schedule: "Dars jadvali (10-A sinf)",
+    news: "Maktab yangiliklari",
+    clubs: "Fan to'garaklari",
     leadership: "Maktab rahbariyati",
     teachers: "O'qituvchilar tarkibi",
     students: "O'quvchilar va ta'lim",
     gallery: "Sinf xonalari va galereya",
-    events: "Maktab tadbirlari",
     location: "Maktab lokatsiyasi",
     contact: "Murojaatlar va aloqa",
     security: "Boshqaruv va xavfsizlik",
@@ -1310,13 +1546,12 @@
 
   function updateCloudStatusUI() {
     const badge = document.getElementById("gh-sync-status-badge");
-    const banner = document.getElementById("events-cloud-banner");
-    const bannerText = document.getElementById("events-cloud-status-text");
+    const banners = document.querySelectorAll("[data-cloud-banner]");
     const token = getGitHubToken();
 
     if (!useStaticMode) {
       if (badge) badge.textContent = "Lokal SQLite serveri faol ✓";
-      banner?.classList.add("hidden");
+      banners.forEach((b) => b.classList.add("hidden"));
       return;
     }
 
@@ -1326,20 +1561,22 @@
         badge.style.background = "rgba(22,163,74,0.14)";
         badge.style.color = "#15803d";
       }
-      if (banner && bannerText) {
-        banner.classList.add("is-connected");
-        bannerText.textContent = "GitHub Cloud ulangan ✓ — Yuklagan barcha rasm va videolaringiz hamma qurilmalarda ko'rinadi!";
-      }
+      banners.forEach((b) => {
+        b.classList.add("is-connected");
+        const txt = b.querySelector("[data-cloud-status-text]");
+        if (txt) txt.textContent = "GitHub Cloud ulangan ✓ — Saytdan kiritgan barcha o'zgarishlaringiz hamma qurilmalarda avtomatik ko'rinadi!";
+      });
     } else {
       if (badge) {
         badge.textContent = "Ulanmagan (faqat shu qurilma)";
         badge.style.background = "";
         badge.style.color = "";
       }
-      if (banner && bannerText) {
-        banner.classList.remove("is-connected");
-        bannerText.textContent = "Yuklangan video/rasmlar barcha qurilmalarda ko'rinishi uchun Boshqaruv bo'limida GitHub kalitini bir marta ulang.";
-      }
+      banners.forEach((b) => {
+        b.classList.remove("is-connected");
+        const txt = b.querySelector("[data-cloud-status-text]");
+        if (txt) txt.textContent = "Admin qilgan o'zgarishlar hamma qurilmalarda ko'rinishi uchun Boshqaruv bo'limida GitHub kalitini bir marta ulang.";
+      });
     }
   }
 
@@ -1421,13 +1658,36 @@
           }
         }
       }
-      for (const g of store.gallery) {
+      for (const g of store.gallery || []) {
         if (typeof g.image_path === "string" && g.image_path.startsWith("idb://")) {
           const blob = await getRawBlobFromIDB(g.image_path.slice(6));
           if (blob) {
             const repoPath = `uploads/gal_${g.id}.jpg`;
             extraFiles[repoPath] = await fileToBase64Content(blob);
             g.image_path = repoPath;
+          }
+        }
+      }
+      for (const a of store.achievements || []) {
+        if (typeof a.image_path === "string" && a.image_path.startsWith("idb://")) {
+          const blob = await getRawBlobFromIDB(a.image_path.slice(6));
+          if (blob) {
+            const repoPath = `uploads/ach_${a.id}.jpg`;
+            extraFiles[repoPath] = await fileToBase64Content(blob);
+            a.image_path = repoPath;
+          }
+        }
+      }
+      for (const ig of store.instagram_posts || []) {
+        if (typeof ig.media_path === "string" && ig.media_path.startsWith("idb://")) {
+          const blob = await getRawBlobFromIDB(ig.media_path.slice(6));
+          if (blob) {
+            if (blob.size > 50 * 1024 * 1024) {
+              throw new Error(`"${ig.title}" videosi 50 MB dan katta.`);
+            }
+            const repoPath = `uploads/ig_${ig.id}.mp4`;
+            extraFiles[repoPath] = await fileToBase64Content(blob);
+            ig.media_path = repoPath;
           }
         }
       }
@@ -1587,15 +1847,21 @@
     state.teachers = data.teachers || [];
     state.gallery = data.gallery || [];
     state.events = data.events || [];
-    state.schedule = data.schedule || [];
+    state.announcements = data.announcements || [];
+    state.achievements = data.achievements || [];
+    state.instagramPosts = data.instagram_posts || [];
+    state.clubs = data.clubs || [];
     state.appeals = data.appeals || [];
 
     await renderHome();
-    renderSchedule();
+    renderAnnouncements();
+    await renderEvents();
+    await renderAchievements();
+    await renderInstagram();
+    renderClubs();
     renderLeadership();
     renderTeachers();
     await renderGallery();
-    await renderEvents();
     renderLocation();
     renderAppeals();
     fillSchoolEditForm();
@@ -1707,9 +1973,17 @@
     touchStartY = null;
   }, { passive: true });
 
+  function pauseAllNewsVideos() {
+    document.querySelectorAll("#events-grid video, #instagram-grid video").forEach((v) => v.pause());
+  }
+
   function switchPage(pageKey) {
-    if (state.currentPage === "events" && pageKey !== "events") {
-      document.querySelectorAll("#events-grid video").forEach((v) => v.pause());
+    if (pageKey === "events") {
+      pageKey = "news";
+      switchNewsTab("events");
+    }
+    if (state.currentPage === "news" && pageKey !== "news") {
+      pauseAllNewsVideos();
     }
     state.currentPage = pageKey;
     document.querySelectorAll(".nav-item").forEach((btn) => btn.classList.toggle("active", btn.dataset.page === pageKey));
@@ -1750,128 +2024,625 @@
     mini.querySelectorAll(".mini-photo-card").forEach((el) => {
       el.addEventListener("click", () => openLightbox(resolved.map((x) => ({ image_path: x._src, title: x.title, description: x.description })), Number(el.dataset.previewIdx)));
     });
+
+    // Bosh sahifadagi so'nggi yangiliklar ko'rinishi
+    const newsPreview = document.getElementById("home-news-preview");
+    if (newsPreview) {
+      const topAnn = state.announcements.slice(0, 3);
+      if (!topAnn.length) {
+        newsPreview.innerHTML = `<div style="color:var(--text-soft);font-size:13.5px;">Hozircha e'lonlar yo'q.</div>`;
+      } else {
+        newsPreview.innerHTML = topAnn
+          .map(
+            (a) => `
+          <div class="home-preview-item" data-home-goto="news">
+            <div class="home-preview-top">
+              <span class="ann-cat-pill">${esc(a.category || "E'lon")}</span>
+              <span class="ann-date">${esc(a.date || "")}</span>
+            </div>
+            <strong>${esc(a.title)}</strong>
+            <p>${esc(a.body)}</p>
+          </div>`
+          )
+          .join("");
+        newsPreview.querySelectorAll("[data-home-goto]").forEach((el) => el.addEventListener("click", () => switchPage("news")));
+      }
+    }
+
+    // Bosh sahifadagi faol to'garaklar ko'rinishi
+    const clubsPreview = document.getElementById("home-clubs-preview");
+    if (clubsPreview) {
+      const topClubs = state.clubs.slice(0, 4);
+      if (!topClubs.length) {
+        clubsPreview.innerHTML = `<div style="color:var(--text-soft);font-size:13.5px;">Hozircha to'garaklar kiritilmagan.</div>`;
+      } else {
+        clubsPreview.innerHTML = topClubs
+          .map(
+            (c) => `
+          <div class="home-preview-item" data-home-club>
+            <div class="home-preview-top">
+              <strong>${esc(c.subject)} — ${esc(c.teacher_name)}</strong>
+              <span class="ann-cat-pill">${esc(c.grades)}</span>
+            </div>
+            <div class="home-club-meta">
+              <span>📅 ${esc(c.days)}</span>
+              <span>🕒 ${esc(c.time_range)}</span>
+            </div>
+          </div>`
+          )
+          .join("");
+        clubsPreview.querySelectorAll("[data-home-club]").forEach((el) => el.addEventListener("click", () => switchPage("clubs")));
+      }
+    }
   }
 
-  // ---- 2. Dars jadvali ----
-  document.querySelectorAll("[data-sched-view]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.scheduleView = btn.dataset.schedView;
-      document.querySelectorAll("[data-sched-view]").forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      document.getElementById("schedule-daily-panel").classList.toggle("hidden", state.scheduleView !== "daily");
-      document.getElementById("schedule-weekly-panel").classList.toggle("hidden", state.scheduleView !== "weekly");
+  // ---- 2. YANGILIKLAR (E'lonlar, Tadbirlar, Yutuqlar, Instagram) ----
+  function switchNewsTab(tabKey) {
+    if (state.newsTab !== tabKey) pauseAllNewsVideos();
+    state.newsTab = tabKey;
+    document.querySelectorAll("[data-news-tab]").forEach((btn) => {
+      const active = btn.dataset.newsTab === tabKey;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
     });
+    ["announcements", "events", "achievements", "instagram"].forEach((k) => {
+      const panel = document.getElementById(`news-panel-${k}`);
+      if (panel) {
+        panel.classList.toggle("active", k === tabKey);
+        panel.classList.toggle("hidden", k !== tabKey);
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-news-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchNewsTab(btn.dataset.newsTab));
   });
 
-  function getSlot(dayOfWeek, lessonNum) {
-    return state.schedule.find((s) => s.class_name === state.selectedClass && s.day_of_week === dayOfWeek && s.lesson_number === lessonNum);
+  function updateNewsTabCounts() {
+    const cAnn = document.getElementById("news-count-announcements");
+    const cEv = document.getElementById("news-count-events");
+    const cAch = document.getElementById("news-count-achievements");
+    const cIg = document.getElementById("news-count-instagram");
+    if (cAnn) cAnn.textContent = String(state.announcements.length);
+    if (cEv) cEv.textContent = String(state.events.length);
+    if (cAch) cAch.textContent = String(state.achievements.length);
+    if (cIg) cIg.textContent = String(state.instagramPosts.length);
   }
 
-  function renderSchedule() { renderDailySchedule(); renderWeeklySchedule(); }
-
-  function renderDailySchedule() {
-    const weekDates = getCurrentWeekDates();
-    const strip = document.getElementById("daily-day-strip");
-    strip.innerHTML = weekDates
-      .map((d) => `<button type="button" class="day-card ${d.day === state.selectedDay ? "active" : ""} ${d.day === 7 ? "is-sunday" : ""}" data-select-day="${d.day}"><span class="day-short">${esc(d.short)}</span><span class="day-num">${d.dateNum}</span></button>`)
-      .join("");
-    strip.querySelectorAll("[data-select-day]").forEach((btn) => btn.addEventListener("click", () => { state.selectedDay = Number(btn.dataset.selectDay); renderDailySchedule(); }));
-
-    const curDayInfo = weekDates.find((d) => d.day === state.selectedDay) || weekDates[0];
-    document.getElementById("daily-board-caption").textContent = `${curDayInfo.dateNum} ${curDayInfo.monthName} (${curDayInfo.full}) — ${state.selectedClass} sinf kunlik dars jadvali`;
-
-    const body = document.getElementById("daily-board-body");
+  // -- 2A. E'LONLAR --
+  function renderAnnouncements() {
+    updateNewsTabCounts();
+    const grid = document.getElementById("announcements-grid");
+    if (!grid) return;
     const isManager = Boolean(state.user && (state.user.role === "admin" || state.user.role === "director"));
-    if (state.selectedDay === 7) {
-      body.innerHTML = `<div class="sunday-notice">Yakshanba — dam olish kuni. Darslar mavjud emas.</div>`;
+    const sorted = [...state.announcements].sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)) || (b.created_at || 0) - (a.created_at || 0));
+    if (!sorted.length) {
+      grid.innerHTML = `<div class="card" style="color:var(--text-soft);">Hozircha e'lonlar kiritilmagan.</div>`;
+      return;
+    }
+    grid.innerHTML = sorted
+      .map(
+        (a) => `
+      <article class="announcement-card ${a.is_pinned ? "is-pinned" : ""}">
+        <div class="ann-top-row">
+          <div class="ann-badges">
+            ${a.is_pinned ? `<span class="ann-pin-badge">Muhim</span>` : ""}
+            <span class="ann-cat-pill">${esc(a.category || "E'lon")}</span>
+          </div>
+          <span class="ann-date">${esc(a.date || "")}</span>
+        </div>
+        <h4>${esc(a.title)}</h4>
+        <p class="ann-body">${esc(a.body)}</p>
+        ${isManager ? `<div class="card-admin-bar"><button type="button" class="btn-outline-sm" data-edit-ann="${a.id}">Tahrirlash</button><button type="button" class="btn-danger-sm" data-del-ann="${a.id}">O'chirish</button></div>` : ""}
+      </article>`
+      )
+      .join("");
+
+    if (isManager) {
+      grid.querySelectorAll("[data-edit-ann]").forEach((btn) => btn.addEventListener("click", () => openAnnouncementModal(Number(btn.dataset.editAnn))));
+      grid.querySelectorAll("[data-del-ann]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!window.confirm("Ushbu e'lonni o'chirishni tasdiqlaysizmi?")) return;
+          const res = await apiFetch(`/api/announcements/${btn.dataset.delAnn}`, { method: "DELETE" });
+          state.announcements = res.announcements || [];
+          renderAnnouncements();
+          await renderHome();
+        });
+      });
+    }
+  }
+
+  function openAnnouncementModal(id = null) {
+    const form = document.getElementById("announcement-form");
+    form.reset();
+    document.getElementById("ann-error").classList.add("hidden");
+    const item = id ? state.announcements.find((x) => x.id === id) : null;
+    document.getElementById("ann-modal-title").textContent = item ? "E'lonni tahrirlash" : "Yangi e'lon qo'shish";
+    document.getElementById("ann-id").value = item ? String(item.id) : "";
+    document.getElementById("ann-title").value = item ? item.title : "";
+    document.getElementById("ann-category").value = item ? item.category : "E'lon";
+    document.getElementById("ann-date").value = item && item.date ? item.date : new Date().toISOString().slice(0, 10);
+    document.getElementById("ann-body").value = item ? item.body : "";
+    document.getElementById("ann-pinned").checked = Boolean(item && item.is_pinned);
+    openModal("announcement-modal");
+  }
+
+  document.getElementById("open-add-announcement-btn")?.addEventListener("click", () => openAnnouncementModal(null));
+
+  document.getElementById("announcement-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("ann-error");
+    const submitBtn = document.getElementById("ann-submit-btn");
+    errEl.classList.add("hidden");
+    const id = document.getElementById("ann-id").value;
+    const payload = {
+      title: document.getElementById("ann-title").value.trim(),
+      category: document.getElementById("ann-category").value.trim() || "E'lon",
+      date: document.getElementById("ann-date").value,
+      body: document.getElementById("ann-body").value.trim(),
+      is_pinned: document.getElementById("ann-pinned").checked,
+    };
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saqlanmoqda...";
+    try {
+      const res = id
+        ? await apiFetch(`/api/announcements/${id}`, { method: "PUT", body: JSON.stringify(payload) })
+        : await apiFetch("/api/announcements", { method: "POST", body: JSON.stringify(payload) });
+      state.announcements = res.announcements || [];
+      renderAnnouncements();
+      await renderHome();
+      closeModal("announcement-modal");
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove("hidden");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Saqlash";
+    }
+  });
+
+  // -- 2B. YUTUQLAR --
+  async function renderAchievements() {
+    updateNewsTabCounts();
+    const grid = document.getElementById("achievements-grid");
+    if (!grid) return;
+    const isManager = Boolean(state.user && (state.user.role === "admin" || state.user.role === "director"));
+    if (!state.achievements.length) {
+      grid.innerHTML = `<div class="card" style="color:var(--text-soft);">Hozircha yutuqlar kiritilmagan.</div>`;
+      return;
+    }
+    const resolved = await Promise.all(
+      state.achievements.map(async (item) => ({
+        ...item,
+        _src: item.image_path ? await resolveMediaPath(item.image_path, "photo") : "",
+      }))
+    );
+    grid.innerHTML = resolved
+      .map(
+        (a) => `
+      <article class="achievement-card">
+        ${a._src ? `<div class="ach-img-wrap" data-ach-photo="${a.id}"><img src="${esc(a._src)}" alt="${esc(a.title)}" loading="lazy" /><span class="ach-level-pill">${esc(a.level || "Yutuq")}</span></div>` : ""}
+        <div class="ach-card-body">
+          <div class="ach-meta-row">
+            <span class="ach-recipient">🏆 ${esc(a.recipient || "49-maktab")}</span>
+            <span class="ann-date">${esc(a.date || "")}</span>
+          </div>
+          <h4>${esc(a.title)}</h4>
+          <p>${esc(a.description)}</p>
+          ${!a._src ? `<span class="ann-cat-pill" style="align-self:flex-start;">${esc(a.level || "Yutuq")}</span>` : ""}
+          ${isManager ? `<div class="card-admin-bar"><button type="button" class="btn-outline-sm" data-edit-ach="${a.id}">Tahrirlash</button><button type="button" class="btn-danger-sm" data-del-ach="${a.id}">O'chirish</button></div>` : ""}
+        </div>
+      </article>`
+      )
+      .join("");
+
+    grid.querySelectorAll("[data-ach-photo]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const photos = resolved.filter((x) => x._src);
+        const idx = photos.findIndex((p) => String(p.id) === el.dataset.achPhoto);
+        openLightbox(photos.map((p) => ({ image_path: p._src, title: p.title, description: p.description })), Math.max(0, idx));
+      });
+    });
+
+    if (isManager) {
+      grid.querySelectorAll("[data-edit-ach]").forEach((btn) => btn.addEventListener("click", () => openAchievementModal(Number(btn.dataset.editAch))));
+      grid.querySelectorAll("[data-del-ach]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!window.confirm("Ushbu yutuqni o'chirishni tasdiqlaysizmi?")) return;
+          const res = await apiFetch(`/api/achievements/${btn.dataset.delAch}`, { method: "DELETE" });
+          state.achievements = res.achievements || [];
+          await renderAchievements();
+        });
+      });
+    }
+  }
+
+  function openAchievementModal(id = null) {
+    document.getElementById("achievement-form").reset();
+    document.getElementById("ach-error").classList.add("hidden");
+    const item = id ? state.achievements.find((x) => x.id === id) : null;
+    document.getElementById("ach-modal-title").textContent = item ? "Yutuqni tahrirlash" : "Yangi yutuq qo'shish";
+    document.getElementById("ach-id").value = item ? String(item.id) : "";
+    document.getElementById("ach-title").value = item ? item.title : "";
+    document.getElementById("ach-recipient").value = item ? item.recipient : "";
+    document.getElementById("ach-level").value = item ? item.level : "Tuman bosqichi";
+    document.getElementById("ach-date").value = item && item.date ? item.date : new Date().toISOString().slice(0, 10);
+    document.getElementById("ach-desc").value = item ? item.description : "";
+    openModal("achievement-modal");
+  }
+
+  document.getElementById("open-add-achievement-btn")?.addEventListener("click", () => openAchievementModal(null));
+
+  document.getElementById("achievement-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("ach-error");
+    const submitBtn = document.getElementById("ach-submit-btn");
+    errEl.classList.add("hidden");
+    const idStr = document.getElementById("ach-id").value;
+    const title = document.getElementById("ach-title").value.trim();
+    const recipient = document.getElementById("ach-recipient").value.trim();
+    const level = document.getElementById("ach-level").value.trim() || "Tuman bosqichi";
+    const date = document.getElementById("ach-date").value;
+    const description = document.getElementById("ach-desc").value.trim();
+    const file = document.getElementById("ach-file").files[0];
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saqlanmoqda...";
+    try {
+      if (useStaticMode) {
+        const store = loadLocalStore();
+        if (!Array.isArray(store.achievements)) store.achievements = [];
+        const existing = idStr ? store.achievements.find((x) => x.id === Number(idStr)) : null;
+        const itemId = existing ? existing.id : Date.now();
+        let savedPath = existing ? existing.image_path || "" : "";
+        const extraFiles = {};
+
+        if (file) {
+          if (!file.type.startsWith("image/")) throw new Error("Faqat rasm faylini yuklang.");
+          if (getGitHubToken()) {
+            const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+            const repoPath = `uploads/ach_${itemId}.${ext}`;
+            extraFiles[repoPath] = await fileToBase64Content(file);
+            savedPath = repoPath;
+          } else {
+            const key = `ach_${itemId}`;
+            await saveBlobToIDB(key, file);
+            savedPath = `idb://${key}`;
+          }
+        }
+
+        if (existing) {
+          existing.title = title;
+          existing.recipient = recipient;
+          existing.level = level;
+          existing.date = date;
+          existing.description = description;
+          existing.image_path = savedPath;
+          addAudit(store, "ACHIEVEMENT_UPDATE", state.user.username, `Yutuq tahrirlandi: ${title}`, "info");
+        } else {
+          store.achievements.unshift({
+            id: itemId,
+            title,
+            recipient,
+            level,
+            date,
+            description,
+            image_path: savedPath,
+            created_at: Math.floor(Date.now() / 1000),
+          });
+          addAudit(store, "ACHIEVEMENT_ADD", state.user.username, `Yangi yutuq: ${title}`, "info");
+        }
+        saveLocalStore(store);
+        await syncStoreToGitHub(store, `${existing ? "Update" : "Add"} achievement: ${title}`, extraFiles);
+        state.achievements = store.achievements;
+      } else {
+        const media_data = file ? await fileToDataUrl(file) : "";
+        const payload = { title, recipient, level, date, description, media_data };
+        const res = idStr
+          ? await apiFetch(`/api/achievements/${idStr}`, { method: "PUT", body: JSON.stringify(payload) })
+          : await apiFetch("/api/achievements", { method: "POST", body: JSON.stringify(payload) });
+        state.achievements = res.achievements || [];
+      }
+      await renderAchievements();
+      closeModal("achievement-modal");
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove("hidden");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Saqlash";
+    }
+  });
+
+  // -- 2C. INSTAGRAM VIDEOLARI VA REELS --
+  function parseInstagramLink(rawUrl) {
+    const u = String(rawUrl || "").trim();
+    if (!u) return { shortcode: "", kind: "reel" };
+    const m = u.match(/instagram\.com\/(?:[^/]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+    if (!m) return { shortcode: "", kind: "reel" };
+    const kind = m[1].toLowerCase() === "p" ? "p" : "reel";
+    return { shortcode: m[2], kind };
+  }
+
+  async function renderInstagram() {
+    updateNewsTabCounts();
+    const grid = document.getElementById("instagram-grid");
+    if (!grid) return;
+    const isManager = Boolean(state.user && (state.user.role === "admin" || state.user.role === "director"));
+    const profileUrl = state.school.instagram_url || "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw";
+
+    if (!state.instagramPosts.length) {
+      grid.innerHTML = `<div class="card" style="color:var(--text-soft);">Hozircha Instagram videolari qo'shilmagan. Admin "+ Instagram video qo'shish" tugmasi orqali Instagram Reel havolasini yoki videosini joylashi mumkin.</div>`;
       return;
     }
 
-    let cellsHtml = `<div class="daily-head-cell">Sinf</div>${[1, 2, 3, 4, 5, 6].map((n) => `<div class="daily-head-cell">${n}-dars</div>`).join("")}<div class="daily-class-cell">${esc(state.selectedClass)}</div>`;
-    for (let n = 1; n <= 6; n++) {
-      const slot = getSlot(state.selectedDay, n);
-      const editableAttr = isManager ? `data-edit-slot="${state.selectedDay}:${n}"` : "";
-      const editableCls = isManager ? "lesson-editable" : "";
-      if (slot) {
-        cellsHtml += `<div class="daily-lesson-cell ${editableCls}" data-lesson-label="${n}-dars" ${editableAttr}><div class="lesson-mobile-wrap"><div class="lesson-time">${esc(slot.time_range)}</div><div class="lesson-subject-pill">${esc(slot.subject)}</div></div></div>`;
-      } else {
-        cellsHtml += `<div class="daily-lesson-cell ${editableCls}" data-lesson-label="${n}-dars" ${editableAttr}><div class="lesson-mobile-wrap"><div class="lesson-empty-dash">—</div></div></div>`;
-      }
-    }
-    body.innerHTML = `<div class="daily-grid-table">${cellsHtml}</div>`;
-    if (isManager) {
-      body.querySelectorAll("[data-edit-slot]").forEach((el) => el.addEventListener("click", () => { const [d, l] = el.dataset.editSlot.split(":").map(Number); openScheduleEditModal(d, l); }));
-    }
-  }
+    const resolved = await Promise.all(
+      state.instagramPosts.map(async (ig) => ({
+        ...ig,
+        _videoSources: ig.media_path ? await resolveVideoSources(ig.media_path) : [],
+        _poster: ig.poster_path ? await resolveMediaPath(ig.poster_path, "photo") : "",
+      }))
+    );
 
-  function renderWeeklySchedule() {
-    const isManager = Boolean(state.user && (state.user.role === "admin" || state.user.role === "director"));
-    const schoolDays = DAYS_META.slice(0, 6);
-    const desktopWrap = document.getElementById("weekly-board-desktop");
-    let rowsHtml = "";
-    for (let n = 1; n <= 6; n++) {
-      let tds = `<td class="weekly-slot-num"><strong>${n}-dars</strong><span>${DEFAULT_BELL_TIMES[n]}</span></td>`;
-      for (const d of schoolDays) {
-        const slot = getSlot(d.day, n);
-        const editableAttr = isManager ? `data-edit-slot="${d.day}:${n}"` : "";
-        const editableCls = isManager ? "lesson-editable" : "";
-        if (slot) {
-          tds += `<td><div class="weekly-cell-box ${editableCls}" ${editableAttr}><div class="weekly-cell-subject">${esc(slot.subject)}</div><div class="weekly-cell-time">${esc(slot.time_range)}</div></div></td>`;
-        } else {
-          tds += `<td><div class="weekly-cell-box ${editableCls}" style="align-items:center;opacity:0.45;" ${editableAttr}><span class="lesson-empty-dash">—</span></div></td>`;
+    grid.innerHTML = resolved
+      .map((ig) => {
+        const parsed = ig.shortcode ? { shortcode: ig.shortcode, kind: ig.embed_kind || "reel" } : parseInstagramLink(ig.post_url);
+        let mediaHtml = "";
+        if (parsed.shortcode) {
+          const embedSrc = `https://www.instagram.com/${parsed.kind}/${encodeURIComponent(parsed.shortcode)}/embed/captioned/`;
+          mediaHtml = `<div class="ig-media-box"><iframe class="ig-embed-frame" src="${embedSrc}" title="${esc(ig.title)}" loading="lazy" allowtransparency="true" allowfullscreen></iframe></div>`;
+        } else if (ig._videoSources.length) {
+          const sourcesHtml = ig._videoSources
+            .map((src) => {
+              const mime = src.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
+              return `<source src="${esc(src)}" type="${mime}" />`;
+            })
+            .join("");
+          mediaHtml = `<div class="ig-media-box"><video controls playsinline preload="metadata" ${ig._poster ? `poster="${esc(ig._poster)}"` : ""}>${sourcesHtml}Brauzeringiz video ijrosini qo'llab-quvvatlamaydi.</video></div>`;
         }
-      }
-      rowsHtml += `<tr>${tds}</tr>`;
-    }
-    desktopWrap.innerHTML = `<table class="weekly-table"><thead><tr><th>Dars</th>${schoolDays.map((d) => `<th>${esc(d.full)}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
-
-    const mobileWrap = document.getElementById("weekly-board-mobile");
-    mobileWrap.innerHTML = schoolDays
-      .map((d) => {
-        const daySlots = [];
-        for (let n = 1; n <= 6; n++) { const slot = getSlot(d.day, n); if (slot) daySlots.push(slot); }
-        return `<div class="weekly-day-card"><div class="weekly-day-card-head">${esc(d.full)} (${daySlots.length} ta dars)</div>${daySlots.map((s) => `<div class="weekly-day-card-row ${isManager ? "lesson-editable" : ""}" ${isManager ? `data-edit-slot="${d.day}:${s.lesson_number}"` : ""}><div><strong style="color:var(--accent-indigo);margin-right:6px;">${s.lesson_number}.</strong><strong>${esc(s.subject)}</strong></div><span class="lesson-time">${esc(s.time_range)}</span></div>`).join("")}</div>`;
+        const openLink = ig.post_url || profileUrl;
+        return `
+        <article class="ig-video-card">
+          <div class="ig-card-head">
+            <div class="ig-card-user">
+              <div class="ig-mini-avatar"><img src="logo-49.svg" alt="@49_maktab_ellikqala" /></div>
+              <div>
+                <strong>@49_maktab_ellikqala</strong>
+                <span>${esc(ig.event_date || "49-maktab Instagram")}</span>
+              </div>
+            </div>
+            <a class="ig-inline-link" style="font-size:12.5px;" href="${esc(openLink)}" target="_blank" rel="noopener noreferrer">Instagram →</a>
+          </div>
+          ${mediaHtml}
+          <div class="ig-card-footer">
+            <h4>${esc(ig.title)}</h4>
+            ${ig.caption ? `<p>${esc(ig.caption)}</p>` : ""}
+            <div class="ig-card-link-row">
+              <a class="ig-inline-link" style="font-size:13px;" href="${esc(openLink)}" target="_blank" rel="noopener noreferrer">Instagram'da ko'rish →</a>
+              ${isManager ? `<button type="button" class="btn-danger-sm" data-del-ig="${ig.id}">O'chirish</button>` : ""}
+            </div>
+          </div>
+        </article>`;
       })
       .join("");
 
     if (isManager) {
-      document.querySelectorAll("#schedule-weekly-panel [data-edit-slot]").forEach((el) => el.addEventListener("click", () => { const [d, l] = el.dataset.editSlot.split(":").map(Number); openScheduleEditModal(d, l); }));
+      grid.querySelectorAll("[data-del-ig]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!window.confirm("Ushbu Instagram videosini saytdan o'chirishni tasdiqlaysizmi?")) return;
+          const res = await apiFetch(`/api/instagram/${btn.dataset.delIg}`, { method: "DELETE" });
+          state.instagramPosts = res.instagram_posts || [];
+          await renderInstagram();
+        });
+      });
     }
   }
 
-  function openScheduleEditModal(dayOfWeek, lessonNum) {
-    const slot = getSlot(dayOfWeek, lessonNum);
-    const dayMeta = DAYS_META.find((d) => d.day === dayOfWeek);
-    document.getElementById("sched-modal-title").textContent = `${state.selectedClass} • ${dayMeta ? dayMeta.full : ""} • ${lessonNum}-dars`;
-    document.getElementById("sf-class").value = state.selectedClass;
-    document.getElementById("sf-day").value = String(dayOfWeek);
-    document.getElementById("sf-lesson").value = String(lessonNum);
-    document.getElementById("sf-time").value = slot ? slot.time_range : DEFAULT_BELL_TIMES[lessonNum];
-    document.getElementById("sf-subject").value = slot ? slot.subject : "";
-    document.getElementById("sf-error").classList.add("hidden");
-    openModal("schedule-modal");
+  document.getElementById("open-add-instagram-btn")?.addEventListener("click", () => {
+    document.getElementById("instagram-form").reset();
+    document.getElementById("ig-error").classList.add("hidden");
+    document.getElementById("ig-date").value = new Date().toISOString().slice(0, 10);
+    openModal("instagram-modal");
+  });
+
+  document.getElementById("instagram-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("ig-error");
+    const submitBtn = document.getElementById("ig-submit-btn");
+    errEl.classList.add("hidden");
+
+    const title = document.getElementById("ig-title").value.trim();
+    const postUrl = document.getElementById("ig-url").value.trim();
+    const file = document.getElementById("ig-file").files[0];
+    const eventDate = document.getElementById("ig-date").value;
+    const caption = document.getElementById("ig-caption").value.trim();
+    const parsed = parseInstagramLink(postUrl);
+
+    if (!parsed.shortcode && !file) {
+      errEl.textContent = "Instagram Reel/Post havolasini (masalan: https://www.instagram.com/reel/...) kiriting yoki MP4 video fayl tanlang.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    if (file && file.size > 50 * 1024 * 1024) {
+      errEl.textContent = `Video hajmi 50 MB dan kichik bo'lishi kerak (${(file.size / 1048576).toFixed(1)} MB).`;
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saqlanmoqda...";
+    try {
+      if (useStaticMode) {
+        const store = loadLocalStore();
+        if (!Array.isArray(store.instagram_posts)) store.instagram_posts = [];
+        const id = Date.now();
+        let savedPath = "";
+        const extraFiles = {};
+        if (file) {
+          const lowerName = (file.name || "").toLowerCase();
+          if (getGitHubToken()) {
+            const ext = (lowerName.split(".").pop() || "mp4").replace(/[^a-z0-9]/g, "") || "mp4";
+            const repoPath = `uploads/ig_${id}.${ext}`;
+            extraFiles[repoPath] = await fileToBase64Content(file);
+            try { await saveBlobToIDB(`ig_${id}`, file); } catch { /* ignore */ }
+            savedPath = repoPath;
+          } else {
+            const key = `ig_${id}`;
+            await saveBlobToIDB(key, file);
+            savedPath = `idb://${key}`;
+          }
+        }
+        store.instagram_posts.unshift({
+          id,
+          title,
+          post_url: postUrl || state.school.instagram_url || "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw",
+          shortcode: parsed.shortcode,
+          embed_kind: parsed.kind,
+          media_type: "video",
+          media_path: savedPath,
+          poster_path: "entrance.jpg",
+          event_date: eventDate,
+          caption: caption || "@49_maktab_ellikqala rasmiy Instagram videosi",
+          created_at: Math.floor(Date.now() / 1000),
+        });
+        addAudit(store, "INSTAGRAM_ADD", state.user.username, `Instagram videosi qo'shildi: ${title}`, "info");
+        saveLocalStore(store);
+        await syncStoreToGitHub(store, `Add Instagram video: ${title}`, extraFiles);
+        state.instagramPosts = store.instagram_posts;
+      } else {
+        const media_data = file ? await fileToDataUrl(file) : "";
+        const res = await apiFetch("/api/instagram", {
+          method: "POST",
+          body: JSON.stringify({
+            title,
+            post_url: postUrl,
+            shortcode: parsed.shortcode,
+            embed_kind: parsed.kind,
+            event_date: eventDate,
+            caption,
+            media_data,
+          }),
+        });
+        state.instagramPosts = res.instagram_posts || [];
+      }
+      await renderInstagram();
+      closeModal("instagram-modal");
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove("hidden");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Saytga joylash";
+    }
+  });
+
+  // ---- 2D. TO'GARAKLAR ----
+  function renderClubs() {
+    const grid = document.getElementById("clubs-grid");
+    if (!grid) return;
+    const isManager = Boolean(state.user && (state.user.role === "admin" || state.user.role === "director"));
+    if (!state.clubs.length) {
+      grid.innerHTML = `<div class="card" style="color:var(--text-soft);">Hozircha to'garaklar ro'yxati bo'sh.</div>`;
+      return;
+    }
+    grid.innerHTML = state.clubs
+      .map((c) => {
+        const colorCls = ["blue", "emerald", "indigo", "amber"].includes(c.accent_color) ? `club-${c.accent_color}` : "club-blue";
+        return `
+        <article class="club-card ${colorCls}">
+          <div class="club-card-top">
+            <div>
+              <h4 class="club-subject-title">${esc(c.subject)}</h4>
+              <span style="font-size:12.5px;color:var(--text-soft);font-weight:600;">Fan to'garagi</span>
+            </div>
+            <span class="club-grade-pill">${esc(c.grades)}</span>
+          </div>
+          <div class="club-card-body">
+            <div class="club-info-list">
+              <div class="club-info-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span><span class="club-info-label">O'qituvchi:</span> <strong>${esc(c.teacher_name)}</strong></span>
+              </div>
+              <div class="club-info-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span><span class="club-info-label">Kunlari:</span> <strong>${esc(c.days)}</strong></span>
+              </div>
+              <div class="club-info-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span><span class="club-info-label">Vaqti:</span> <strong>${esc(c.time_range)}</strong></span>
+              </div>
+            </div>
+            ${c.description ? `<p class="club-desc">${esc(c.description)}</p>` : ""}
+            ${isManager ? `<div class="card-admin-bar"><button type="button" class="btn-outline-sm" data-edit-club="${c.id}">Tahrirlash</button><button type="button" class="btn-danger-sm" data-del-club="${c.id}">O'chirish</button></div>` : ""}
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    if (isManager) {
+      grid.querySelectorAll("[data-edit-club]").forEach((btn) => btn.addEventListener("click", () => openClubModal(Number(btn.dataset.editClub))));
+      grid.querySelectorAll("[data-del-club]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!window.confirm("Ushbu to'garakni o'chirishni tasdiqlaysizmi?")) return;
+          const res = await apiFetch(`/api/clubs/${btn.dataset.delClub}`, { method: "DELETE" });
+          state.clubs = res.clubs || [];
+          renderClubs();
+          await renderHome();
+        });
+      });
+    }
   }
 
-  document.getElementById("schedule-edit-form").addEventListener("submit", async (e) => {
+  function openClubModal(id = null) {
+    document.getElementById("club-form").reset();
+    document.getElementById("club-error").classList.add("hidden");
+    const c = id ? state.clubs.find((x) => x.id === id) : null;
+    document.getElementById("club-modal-title").textContent = c ? "To'garakni tahrirlash" : "Yangi to'garak qo'shish";
+    document.getElementById("club-id").value = c ? String(c.id) : "";
+    document.getElementById("club-subject").value = c ? c.subject : "";
+    document.getElementById("club-teacher").value = c ? c.teacher_name : "";
+    document.getElementById("club-days").value = c ? c.days : "";
+    document.getElementById("club-time").value = c ? c.time_range : "";
+    document.getElementById("club-grades").value = c ? c.grades : "";
+    document.getElementById("club-color").value = c ? c.accent_color || "blue" : "blue";
+    document.getElementById("club-desc").value = c ? c.description || "" : "";
+    openModal("club-modal");
+  }
+
+  document.getElementById("open-add-club-btn")?.addEventListener("click", () => openClubModal(null));
+
+  document.getElementById("club-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const errEl = document.getElementById("sf-error");
+    const errEl = document.getElementById("club-error");
+    const submitBtn = document.getElementById("club-submit-btn");
     errEl.classList.add("hidden");
+    const id = document.getElementById("club-id").value;
     const payload = {
-      class_name: document.getElementById("sf-class").value,
-      day_of_week: Number(document.getElementById("sf-day").value),
-      lesson_number: Number(document.getElementById("sf-lesson").value),
-      time_range: document.getElementById("sf-time").value.trim(),
-      subject: document.getElementById("sf-subject").value.trim(),
+      subject: document.getElementById("club-subject").value.trim(),
+      teacher_name: document.getElementById("club-teacher").value.trim(),
+      days: document.getElementById("club-days").value.trim(),
+      time_range: document.getElementById("club-time").value.trim(),
+      grades: document.getElementById("club-grades").value.trim(),
+      accent_color: document.getElementById("club-color").value,
+      description: document.getElementById("club-desc").value.trim(),
     };
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saqlanmoqda...";
     try {
-      const res = await apiFetch("/api/schedule", { method: "PUT", body: JSON.stringify(payload) });
-      state.schedule = res.schedule || [];
-      renderSchedule();
-      closeModal("schedule-modal");
-    } catch (err) { errEl.textContent = err.message; errEl.classList.remove("hidden"); }
+      const res = id
+        ? await apiFetch(`/api/clubs/${id}`, { method: "PUT", body: JSON.stringify(payload) })
+        : await apiFetch("/api/clubs", { method: "POST", body: JSON.stringify(payload) });
+      state.clubs = res.clubs || [];
+      renderClubs();
+      await renderHome();
+      closeModal("club-modal");
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove("hidden");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Saqlash";
+    }
   });
 
   // ---- 3. Rahbariyat ----
@@ -2252,6 +3023,7 @@
   });
 
   async function renderEvents() {
+    updateNewsTabCounts();
     const grid = document.getElementById("events-grid");
     if (!grid) return;
     const isManager = Boolean(state.user && (state.user.role === "admin" || state.user.role === "director"));
