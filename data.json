@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "updated_at": 1795760991,
+  "version": 5,
+  "updated_at": 1796196000,
   "users": [
     {
       "id": 1,
@@ -50,6 +50,8 @@
     "total_students": "473",
     "phone_1": "+998 88 654 30 06",
     "phone_2": "+998 77 312 84 85",
+    "instagram_url": "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw",
+    "instagram_handle": "@49_maktab_ellikqala",
     "admin_name": "Matsapayev Bekzod Dilshod o'g'li"
   },
   "leadership": [
@@ -95,70 +97,49 @@
     }
   ],
   "teachers": [
-    {
-      "id": 1,
-      "full_name": "Allabergenova Nasiba Ismoilovna",
-      "subject": "O'qituvchi",
-      "category": "Pedagog xodim",
-      "phone": "",
-      "experience_years": 0
-    },
-    {
-      "id": 2,
-      "full_name": "Amatov Jamoladdin Mirza o'g'li",
-      "subject": "O'qituvchi",
-      "category": "Pedagog xodim",
-      "phone": "",
-      "experience_years": 0
-    },
-    {
-      "id": 3,
-      "full_name": "Ayitbayeva Fazilat Reyimbayevna",
-      "subject": "O'qituvchi",
-      "category": "Pedagog xodim",
-      "phone": "",
-      "experience_years": 0
-    },
-    {
-      "id": 4,
-      "full_name": "Ayitov Javlonbek Muzaffar o'g'li",
-      "subject": "O'qituvchi",
-      "category": "Pedagog xodim",
-      "phone": "",
-      "experience_years": 0
-    },
-    {
-      "id": 5,
-      "full_name": "Bobadjanova Olmaxon Ruslanbek qizi",
-      "subject": "O'qituvchi",
-      "category": "Pedagog xodim",
-      "phone": "",
-      "experience_years": 0
-    },
-    {
-      "id": 6,
-      "full_name": "Doshanov Nurgali Muratovich",
-      "subject": "O'qituvchi",
-      "category": "Pedagog xodim",
-      "phone": "",
-      "experience_years": 0
-    },
-    {
-      "id": 7,
-      "full_name": "Guzenbayeva Miyirxon Kamoladdin qizi",
-      "subject": "O'qituvchi",
-      "category": "Pedagog xodim",
-      "phone": "",
-      "experience_years": 0
-    },
-    {
-      "id": 8,
-      "full_name": "Halillayeva Hosiyat Baxtiyorovna",
-      "subject": "O'qituvchi",
-      "category": "Pedagog xodim",
-      "phone": "",
-      "experience_years": 0
-    }
+    { "id": 1, "full_name": "Abdraimov G'ayrat Tajiboy o'g'li", "subject": "Direktor o'rinbosari, O'qituvchi", "category": "Rahbariyat / Pedagog", "phone": "", "experience_years": 0 },
+    { "id": 2, "full_name": "Alimov Elyor Kuriyaz o'g'li", "subject": "Direktor", "category": "Rahbariyat", "phone": "", "experience_years": 0 },
+    { "id": 3, "full_name": "Allabergenova Nasiba Ismoilovna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 4, "full_name": "Amatov Jamoladdin Mirza o'g'li", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 5, "full_name": "Amatova Gulobod Muxiddin qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 6, "full_name": "Atadjanov Ikram Xakimovich", "subject": "Boshqaruv xodimi, O'qituvchi", "category": "Boshqaruv / Pedagog", "phone": "", "experience_years": 0 },
+    { "id": 7, "full_name": "Ayitbayeva Fazilat Reyimbayevna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 8, "full_name": "Ayitov Javlonbek Muzaffar o'g'li", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 9, "full_name": "Bobadjanova Olmaxon Ruslanbek qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 10, "full_name": "Doshanov Nurgali Muratovich", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 11, "full_name": "Halillayeva Hosiyat Baxtiyorovna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 12, "full_name": "Ibragimov Muslimbek Mansurbek o'g'li", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 13, "full_name": "Ibragimov Jurabek Bekmirzayevich", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 14, "full_name": "Iskandarov Mansurbek Ibragimovich", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 15, "full_name": "Iskandarov Xasan Ismailovich", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 16, "full_name": "Iskandarov Xusin Ismailovich", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 17, "full_name": "Iskandarov Ravshanbek Ibragimovich", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 18, "full_name": "Iskandarova Inabat Ibragimovna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 19, "full_name": "Iskandarova Nazakat Ismailovna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 20, "full_name": "Jumanazarova Dinara Ilxam qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 21, "full_name": "Kamoladdinova Gulrux Kudrat qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 22, "full_name": "Karimberdiyeva Maloxat Qutlumurot qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 23, "full_name": "Kilichev Ilyas Shavkatovich", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 24, "full_name": "Matniyazov Muzaffar Ayitovich", "subject": "Direktor o'rinbosari, O'qituvchi", "category": "Rahbariyat / Pedagog", "phone": "", "experience_years": 0 },
+    { "id": 25, "full_name": "Nurimova Mubarak Urinbayevna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 26, "full_name": "Ozodova Maxliyo Kurbanbay qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 27, "full_name": "Qaribayev Azizbek Ababek o'g'li", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 28, "full_name": "Reimov Rustam Azatovich", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 29, "full_name": "Reimova Gulzira Ataxanovna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 30, "full_name": "Reyimbayeva Muyassar Ilxombek qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 31, "full_name": "Reyimberdiyeva Intizor Maqsud qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 32, "full_name": "Rsnazarova Gulbike Yedenbayevna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 33, "full_name": "Ruzumbetova Dilbar Nizamovna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 34, "full_name": "Sadatdinova Guzal Saparbay qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 35, "full_name": "Samandarova Dilrabo Ikrom qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 36, "full_name": "To'raboyev Nodirbek Shavkat o'g'li", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 37, "full_name": "Yerimbetova Nigora Allamovna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 38, "full_name": "Yusupova Bibisara Alimbayevna", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 39, "full_name": "Zaripova Mavluda Alimboy qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 40, "full_name": "Sherniyazova Gulsara Abat qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 41, "full_name": "Жалгасова Клара Рустамбековна", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 42, "full_name": "Ибрагимова Мухлиса Мансурбек қизи", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 },
+    { "id": 43, "full_name": "Zaripova Mavluda Alimboy qizi", "subject": "O'qituvchi", "category": "Pedagog xodim", "phone": "", "experience_years": 0 }
   ],
   "gallery": [
     {
@@ -234,265 +215,50 @@
     }
   ],
   "schedule": [
-    {
-      "id": 1,
-      "class_name": "10-A",
-      "day_of_week": 1,
-      "lesson_number": 1,
-      "time_range": "08:30 - 09:15",
-      "subject": "Kelajak soati"
-    },
-    {
-      "id": 2,
-      "class_name": "10-A",
-      "day_of_week": 1,
-      "lesson_number": 2,
-      "time_range": "09:20 - 10:05",
-      "subject": "Adabiyot"
-    },
-    {
-      "id": 3,
-      "class_name": "10-A",
-      "day_of_week": 1,
-      "lesson_number": 3,
-      "time_range": "10:10 - 10:55",
-      "subject": "Rus tili"
-    },
-    {
-      "id": 4,
-      "class_name": "10-A",
-      "day_of_week": 1,
-      "lesson_number": 4,
-      "time_range": "11:00 - 11:45",
-      "subject": "Algebra"
-    },
-    {
-      "id": 5,
-      "class_name": "10-A",
-      "day_of_week": 1,
-      "lesson_number": 5,
-      "time_range": "11:50 - 12:35",
-      "subject": "Geografiya"
-    },
-    {
-      "id": 6,
-      "class_name": "10-A",
-      "day_of_week": 2,
-      "lesson_number": 1,
-      "time_range": "08:30 - 09:15",
-      "subject": "O'zbekiston tarixi"
-    },
-    {
-      "id": 7,
-      "class_name": "10-A",
-      "day_of_week": 2,
-      "lesson_number": 2,
-      "time_range": "09:20 - 10:05",
-      "subject": "Fizika"
-    },
-    {
-      "id": 8,
-      "class_name": "10-A",
-      "day_of_week": 2,
-      "lesson_number": 3,
-      "time_range": "10:10 - 10:55",
-      "subject": "Huquq"
-    },
-    {
-      "id": 9,
-      "class_name": "10-A",
-      "day_of_week": 2,
-      "lesson_number": 4,
-      "time_range": "11:00 - 11:45",
-      "subject": "Biologiya"
-    },
-    {
-      "id": 10,
-      "class_name": "10-A",
-      "day_of_week": 2,
-      "lesson_number": 5,
-      "time_range": "11:50 - 12:35",
-      "subject": "Jismoniy tarbiya"
-    },
-    {
-      "id": 11,
-      "class_name": "10-A",
-      "day_of_week": 2,
-      "lesson_number": 6,
-      "time_range": "12:40 - 13:25",
-      "subject": "Algebra"
-    },
-    {
-      "id": 12,
-      "class_name": "10-A",
-      "day_of_week": 3,
-      "lesson_number": 1,
-      "time_range": "08:30 - 09:15",
-      "subject": "Ingliz tili"
-    },
-    {
-      "id": 13,
-      "class_name": "10-A",
-      "day_of_week": 3,
-      "lesson_number": 2,
-      "time_range": "09:20 - 10:05",
-      "subject": "Tarbiya"
-    },
-    {
-      "id": 14,
-      "class_name": "10-A",
-      "day_of_week": 3,
-      "lesson_number": 3,
-      "time_range": "10:10 - 10:55",
-      "subject": "Informatika"
-    },
-    {
-      "id": 15,
-      "class_name": "10-A",
-      "day_of_week": 3,
-      "lesson_number": 4,
-      "time_range": "11:00 - 11:45",
-      "subject": "Ona tili"
-    },
-    {
-      "id": 16,
-      "class_name": "10-A",
-      "day_of_week": 3,
-      "lesson_number": 5,
-      "time_range": "11:50 - 12:35",
-      "subject": "ChQBT"
-    },
-    {
-      "id": 17,
-      "class_name": "10-A",
-      "day_of_week": 4,
-      "lesson_number": 1,
-      "time_range": "08:30 - 09:15",
-      "subject": "Adabiyot"
-    },
-    {
-      "id": 18,
-      "class_name": "10-A",
-      "day_of_week": 4,
-      "lesson_number": 2,
-      "time_range": "09:20 - 10:05",
-      "subject": "Geografiya"
-    },
-    {
-      "id": 19,
-      "class_name": "10-A",
-      "day_of_week": 4,
-      "lesson_number": 3,
-      "time_range": "10:10 - 10:55",
-      "subject": "Qoraqalpoq tili"
-    },
-    {
-      "id": 20,
-      "class_name": "10-A",
-      "day_of_week": 4,
-      "lesson_number": 4,
-      "time_range": "11:00 - 11:45",
-      "subject": "ChQBT"
-    },
-    {
-      "id": 21,
-      "class_name": "10-A",
-      "day_of_week": 4,
-      "lesson_number": 5,
-      "time_range": "11:50 - 12:35",
-      "subject": "Kimyo"
-    },
-    {
-      "id": 22,
-      "class_name": "10-A",
-      "day_of_week": 4,
-      "lesson_number": 6,
-      "time_range": "12:40 - 13:25",
-      "subject": "Fizika"
-    },
-    {
-      "id": 23,
-      "class_name": "10-A",
-      "day_of_week": 5,
-      "lesson_number": 1,
-      "time_range": "08:30 - 09:15",
-      "subject": "Jismoniy tarbiya"
-    },
-    {
-      "id": 24,
-      "class_name": "10-A",
-      "day_of_week": 5,
-      "lesson_number": 2,
-      "time_range": "09:20 - 10:05",
-      "subject": "Algebra"
-    },
-    {
-      "id": 25,
-      "class_name": "10-A",
-      "day_of_week": 5,
-      "lesson_number": 3,
-      "time_range": "10:10 - 10:55",
-      "subject": "Informatika"
-    },
-    {
-      "id": 26,
-      "class_name": "10-A",
-      "day_of_week": 5,
-      "lesson_number": 4,
-      "time_range": "11:00 - 11:45",
-      "subject": "Kimyo"
-    },
-    {
-      "id": 27,
-      "class_name": "10-A",
-      "day_of_week": 5,
-      "lesson_number": 5,
-      "time_range": "11:50 - 12:35",
-      "subject": "Geometriya"
-    },
-    {
-      "id": 28,
-      "class_name": "10-A",
-      "day_of_week": 6,
-      "lesson_number": 1,
-      "time_range": "08:30 - 09:15",
-      "subject": "Qoraqalpoq tarixi"
-    },
-    {
-      "id": 29,
-      "class_name": "10-A",
-      "day_of_week": 6,
-      "lesson_number": 2,
-      "time_range": "09:20 - 10:05",
-      "subject": "Rus tili"
-    },
-    {
-      "id": 30,
-      "class_name": "10-A",
-      "day_of_week": 6,
-      "lesson_number": 3,
-      "time_range": "10:10 - 10:55",
-      "subject": "Geometriya"
-    },
-    {
-      "id": 31,
-      "class_name": "10-A",
-      "day_of_week": 6,
-      "lesson_number": 4,
-      "time_range": "11:00 - 11:45",
-      "subject": "Ingliz tili"
-    },
-    {
-      "id": 32,
-      "class_name": "10-A",
-      "day_of_week": 6,
-      "lesson_number": 5,
-      "time_range": "11:50 - 12:35",
-      "subject": "Biologiya"
-    }
+    { "id": 1, "class_name": "10-A", "day_of_week": 1, "lesson_number": 1, "time_range": "08:30 - 09:15", "subject": "Kelajak soati" },
+    { "id": 2, "class_name": "10-A", "day_of_week": 1, "lesson_number": 2, "time_range": "09:20 - 10:05", "subject": "Adabiyot" },
+    { "id": 3, "class_name": "10-A", "day_of_week": 1, "lesson_number": 3, "time_range": "10:10 - 10:55", "subject": "Rus tili" },
+    { "id": 4, "class_name": "10-A", "day_of_week": 1, "lesson_number": 4, "time_range": "11:00 - 11:45", "subject": "Algebra" },
+    { "id": 5, "class_name": "10-A", "day_of_week": 1, "lesson_number": 5, "time_range": "11:50 - 12:35", "subject": "Geografiya" },
+    { "id": 6, "class_name": "10-A", "day_of_week": 2, "lesson_number": 1, "time_range": "08:30 - 09:15", "subject": "O'zbekiston tarixi" },
+    { "id": 7, "class_name": "10-A", "day_of_week": 2, "lesson_number": 2, "time_range": "09:20 - 10:05", "subject": "Fizika" },
+    { "id": 8, "class_name": "10-A", "day_of_week": 2, "lesson_number": 3, "time_range": "10:10 - 10:55", "subject": "Huquq" },
+    { "id": 9, "class_name": "10-A", "day_of_week": 2, "lesson_number": 4, "time_range": "11:00 - 11:45", "subject": "Biologiya" },
+    { "id": 10, "class_name": "10-A", "day_of_week": 2, "lesson_number": 5, "time_range": "11:50 - 12:35", "subject": "Jismoniy tarbiya" },
+    { "id": 11, "class_name": "10-A", "day_of_week": 2, "lesson_number": 6, "time_range": "12:40 - 13:25", "subject": "Algebra" },
+    { "id": 12, "class_name": "10-A", "day_of_week": 3, "lesson_number": 1, "time_range": "08:30 - 09:15", "subject": "Ingliz tili" },
+    { "id": 13, "class_name": "10-A", "day_of_week": 3, "lesson_number": 2, "time_range": "09:20 - 10:05", "subject": "Tarbiya" },
+    { "id": 14, "class_name": "10-A", "day_of_week": 3, "lesson_number": 3, "time_range": "10:10 - 10:55", "subject": "Informatika" },
+    { "id": 15, "class_name": "10-A", "day_of_week": 3, "lesson_number": 4, "time_range": "11:00 - 11:45", "subject": "Ona tili" },
+    { "id": 16, "class_name": "10-A", "day_of_week": 3, "lesson_number": 5, "time_range": "11:50 - 12:35", "subject": "ChQBT" },
+    { "id": 17, "class_name": "10-A", "day_of_week": 4, "lesson_number": 1, "time_range": "08:30 - 09:15", "subject": "Adabiyot" },
+    { "id": 18, "class_name": "10-A", "day_of_week": 4, "lesson_number": 2, "time_range": "09:20 - 10:05", "subject": "Geografiya" },
+    { "id": 19, "class_name": "10-A", "day_of_week": 4, "lesson_number": 3, "time_range": "10:10 - 10:55", "subject": "Qoraqalpoq tili" },
+    { "id": 20, "class_name": "10-A", "day_of_week": 4, "lesson_number": 4, "time_range": "11:00 - 11:45", "subject": "ChQBT" },
+    { "id": 21, "class_name": "10-A", "day_of_week": 4, "lesson_number": 5, "time_range": "11:50 - 12:35", "subject": "Kimyo" },
+    { "id": 22, "class_name": "10-A", "day_of_week": 4, "lesson_number": 6, "time_range": "12:40 - 13:25", "subject": "Fizika" },
+    { "id": 23, "class_name": "10-A", "day_of_week": 5, "lesson_number": 1, "time_range": "08:30 - 09:15", "subject": "Jismoniy tarbiya" },
+    { "id": 24, "class_name": "10-A", "day_of_week": 5, "lesson_number": 2, "time_range": "09:20 - 10:05", "subject": "Algebra" },
+    { "id": 25, "class_name": "10-A", "day_of_week": 5, "lesson_number": 3, "time_range": "10:10 - 10:55", "subject": "Informatika" },
+    { "id": 26, "class_name": "10-A", "day_of_week": 5, "lesson_number": 4, "time_range": "11:00 - 11:45", "subject": "Kimyo" },
+    { "id": 27, "class_name": "10-A", "day_of_week": 5, "lesson_number": 5, "time_range": "11:50 - 12:35", "subject": "Geometriya" },
+    { "id": 28, "class_name": "10-A", "day_of_week": 6, "lesson_number": 1, "time_range": "08:30 - 09:15", "subject": "Qoraqalpoq tarixi" },
+    { "id": 29, "class_name": "10-A", "day_of_week": 6, "lesson_number": 2, "time_range": "09:20 - 10:05", "subject": "Rus tili" },
+    { "id": 30, "class_name": "10-A", "day_of_week": 6, "lesson_number": 3, "time_range": "10:10 - 10:55", "subject": "Geometriya" },
+    { "id": 31, "class_name": "10-A", "day_of_week": 6, "lesson_number": 4, "time_range": "11:00 - 11:45", "subject": "Ingliz tili" },
+    { "id": 32, "class_name": "10-A", "day_of_week": 6, "lesson_number": 5, "time_range": "11:50 - 12:35", "subject": "Biologiya" }
   ],
   "appeals": [],
   "audit_logs": [
+    {
+      "id": 1796196000001,
+      "event_type": "TEACHERS_SYNC",
+      "username": "system",
+      "ip_address": "github-cloud",
+      "details": "43 nafar o'qituvchilar tarkibi, Instagram (@49_maktab_ellikqala) va kirib-chiqadigan chap panel yangilandi.",
+      "severity": "info",
+      "created_at": 1796196000
+    },
     {
       "id": 1795760991820,
       "event_type": "PASSWORD_CHANGE",
@@ -503,96 +269,6 @@
       "created_at": 1795760991
     },
     {
-      "id": 1795760904058,
-      "event_type": "LOGIN_SUCCESS",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Muvaffaqiyatli kirish (admin).",
-      "severity": "info",
-      "created_at": 1795760904
-    },
-    {
-      "id": 1795760886007,
-      "event_type": "LOGIN_FAILED",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Noto'g'ri login yoki parol (qolgan: 3).",
-      "severity": "warning",
-      "created_at": 1795760886
-    },
-    {
-      "id": 1795760859248,
-      "event_type": "LOGOUT",
-      "username": "m.bekzod",
-      "ip_address": "https-client",
-      "details": "Foydalanuvchi tizimdan chiqdi.",
-      "severity": "info",
-      "created_at": 1795760859
-    },
-    {
-      "id": 1795760040233,
-      "event_type": "PASSWORD_CHANGE",
-      "username": "m.bekzod",
-      "ip_address": "https-client",
-      "details": "Administrator parolini yangiladi.",
-      "severity": "info",
-      "created_at": 1795760040
-    },
-    {
-      "id": 1795760038715,
-      "event_type": "PASSWORD_CHANGE",
-      "username": "m.bekzod",
-      "ip_address": "https-client",
-      "details": "Administrator parolini yangiladi.",
-      "severity": "info",
-      "created_at": 1795760038
-    },
-    {
-      "id": 1795760035951,
-      "event_type": "PASSWORD_CHANGE",
-      "username": "m.bekzod",
-      "ip_address": "https-client",
-      "details": "Administrator parolini yangiladi.",
-      "severity": "info",
-      "created_at": 1795760035
-    },
-    {
-      "id": 1795759961216,
-      "event_type": "LOGIN_SUCCESS",
-      "username": "m.bekzod",
-      "ip_address": "https-client",
-      "details": "Muvaffaqiyatli kirish (admin).",
-      "severity": "info",
-      "created_at": 1795759961
-    },
-    {
-      "id": 1795759938267,
-      "event_type": "LOGOUT",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Foydalanuvchi tizimdan chiqdi.",
-      "severity": "info",
-      "created_at": 1795759938
-    },
-    {
-      "id": 1795759932230,
-      "event_type": "USER_CREATE",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Yangi hisob yaratildi: m.bekzod",
-      "severity": "info",
-      "created_at": 1795759932
-    },
-    {
-      "id": 1795759710784,
-      "event_type": "PASSWORD_CHANGE",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Administrator parolini yangiladi.",
-      "severity": "info",
-      "created_at": 1795759710
-    },
-    {
       "id": 1795759291269,
       "event_type": "EVENT_ADD",
       "username": "admin49",
@@ -600,87 +276,6 @@
       "details": "Yangi tadbir (video): Ustozlar bayramiga bag'ishlangan",
       "severity": "info",
       "created_at": 1795759291
-    },
-    {
-      "id": 1795758803187,
-      "event_type": "EVENT_DELETE",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Tadbir #1795757731063 o'chirildi.",
-      "severity": "warning",
-      "created_at": 1795758803
-    },
-    {
-      "id": 1795758794640,
-      "event_type": "EVENT_DELETE",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Tadbir #1795757731063 o'chirildi.",
-      "severity": "warning",
-      "created_at": 1795758794
-    },
-    {
-      "id": 1795758016266,
-      "event_type": "LOGIN_SUCCESS",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Muvaffaqiyatli kirish (admin).",
-      "severity": "info",
-      "created_at": 1795758016
-    },
-    {
-      "id": 1795758008930,
-      "event_type": "LOGOUT",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Foydalanuvchi tizimdan chiqdi.",
-      "severity": "info",
-      "created_at": 1795758008
-    },
-    {
-      "id": 1795757731178,
-      "event_type": "EVENT_ADD",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Yangi tadbir (video): Ustozlar bayramiga bag'ishlangan",
-      "severity": "info",
-      "created_at": 1795757731
-    },
-    {
-      "id": 1795757598348,
-      "event_type": "LOGIN_SUCCESS",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Muvaffaqiyatli kirish (admin).",
-      "severity": "info",
-      "created_at": 1795757598
-    },
-    {
-      "id": 1795757586612,
-      "event_type": "LOGOUT",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Foydalanuvchi tizimdan chiqdi.",
-      "severity": "info",
-      "created_at": 1795757586
-    },
-    {
-      "id": 1795757067330,
-      "event_type": "SCHOOL_INFO_UPDATE",
-      "username": "admin49",
-      "ip_address": "https-client",
-      "details": "Maktab ko'rsatkichlari yangilandi.",
-      "severity": "info",
-      "created_at": 1795757067
-    },
-    {
-      "id": 1,
-      "event_type": "SYSTEM_INIT",
-      "username": "system",
-      "ip_address": "github-cloud",
-      "details": "Maktab 49 umumiy bulut bazasi (data.json) ishga tushirildi.",
-      "severity": "info",
-      "created_at": 1795667400
     }
   ]
 }

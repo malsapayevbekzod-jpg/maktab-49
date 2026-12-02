@@ -507,8 +507,8 @@
   function getSeedData() {
     const now = Math.floor(Date.now() / 1000);
     return {
-      version: 4,
-      updated_at: 1795667400,
+      version: 5,
+      updated_at: 1796196000,
       users: [
         {
           id: 1,
@@ -548,6 +548,8 @@
         total_students: "473",
         phone_1: "+998 88 654 30 06",
         phone_2: "+998 77 312 84 85",
+        instagram_url: "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw",
+        instagram_handle: "@49_maktab_ellikqala",
         admin_name: "Matsapayev Bekzod Dilshod o'g'li",
       },
       leadership: [
@@ -558,14 +560,49 @@
         { id: 5, full_name: "Matsapayev Bekzod Dilshod o'g'li", position: "Tizim administratori", category: "Axborot xavfsizligi va IT", phone: "+998 88 654 30 06 / +998 77 312 84 85", bio: "Maktab 49 ta'lim platformasining texnik barqarorligi, ma'lumotlar xavfsizligi va foydalanuvchi murojaatlariga mas'ul." },
       ],
       teachers: [
-        { id: 1, full_name: "Allabergenova Nasiba Ismoilovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
-        { id: 2, full_name: "Amatov Jamoladdin Mirza o'g'li", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
-        { id: 3, full_name: "Ayitbayeva Fazilat Reyimbayevna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
-        { id: 4, full_name: "Ayitov Javlonbek Muzaffar o'g'li", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
-        { id: 5, full_name: "Bobadjanova Olmaxon Ruslanbek qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
-        { id: 6, full_name: "Doshanov Nurgali Muratovich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
-        { id: 7, full_name: "Guzenbayeva Miyirxon Kamoladdin qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
-        { id: 8, full_name: "Halillayeva Hosiyat Baxtiyorovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 1, full_name: "Abdraimov G'ayrat Tajiboy o'g'li", subject: "Direktor o'rinbosari, O'qituvchi", category: "Rahbariyat / Pedagog", phone: "", experience_years: 0 },
+        { id: 2, full_name: "Alimov Elyor Kuriyaz o'g'li", subject: "Direktor", category: "Rahbariyat", phone: "", experience_years: 0 },
+        { id: 3, full_name: "Allabergenova Nasiba Ismoilovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 4, full_name: "Amatov Jamoladdin Mirza o'g'li", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 5, full_name: "Amatova Gulobod Muxiddin qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 6, full_name: "Atadjanov Ikram Xakimovich", subject: "Boshqaruv xodimi, O'qituvchi", category: "Boshqaruv / Pedagog", phone: "", experience_years: 0 },
+        { id: 7, full_name: "Ayitbayeva Fazilat Reyimbayevna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 8, full_name: "Ayitov Javlonbek Muzaffar o'g'li", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 9, full_name: "Bobadjanova Olmaxon Ruslanbek qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 10, full_name: "Doshanov Nurgali Muratovich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 11, full_name: "Halillayeva Hosiyat Baxtiyorovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 12, full_name: "Ibragimov Muslimbek Mansurbek o'g'li", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 13, full_name: "Ibragimov Jurabek Bekmirzayevich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 14, full_name: "Iskandarov Mansurbek Ibragimovich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 15, full_name: "Iskandarov Xasan Ismailovich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 16, full_name: "Iskandarov Xusin Ismailovich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 17, full_name: "Iskandarov Ravshanbek Ibragimovich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 18, full_name: "Iskandarova Inabat Ibragimovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 19, full_name: "Iskandarova Nazakat Ismailovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 20, full_name: "Jumanazarova Dinara Ilxam qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 21, full_name: "Kamoladdinova Gulrux Kudrat qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 22, full_name: "Karimberdiyeva Maloxat Qutlumurot qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 23, full_name: "Kilichev Ilyas Shavkatovich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 24, full_name: "Matniyazov Muzaffar Ayitovich", subject: "Direktor o'rinbosari, O'qituvchi", category: "Rahbariyat / Pedagog", phone: "", experience_years: 0 },
+        { id: 25, full_name: "Nurimova Mubarak Urinbayevna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 26, full_name: "Ozodova Maxliyo Kurbanbay qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 27, full_name: "Qaribayev Azizbek Ababek o'g'li", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 28, full_name: "Reimov Rustam Azatovich", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 29, full_name: "Reimova Gulzira Ataxanovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 30, full_name: "Reyimbayeva Muyassar Ilxombek qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 31, full_name: "Reyimberdiyeva Intizor Maqsud qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 32, full_name: "Rsnazarova Gulbike Yedenbayevna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 33, full_name: "Ruzumbetova Dilbar Nizamovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 34, full_name: "Sadatdinova Guzal Saparbay qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 35, full_name: "Samandarova Dilrabo Ikrom qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 36, full_name: "To'raboyev Nodirbek Shavkat o'g'li", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 37, full_name: "Yerimbetova Nigora Allamovna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 38, full_name: "Yusupova Bibisara Alimbayevna", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 39, full_name: "Zaripova Mavluda Alimboy qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 40, full_name: "Sherniyazova Gulsara Abat qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 41, full_name: "Жалгасова Клара Рустамбековна", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 42, full_name: "Ибрагимова Мухлиса Мансурбек қизи", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
+        { id: 43, full_name: "Zaripova Mavluda Alimboy qizi", subject: "O'qituvchi", category: "Pedagog xodim", phone: "", experience_years: 0 },
       ],
       gallery: [
         { id: 1, title: "Maktab old tomon ko'rinishi", category: "Old ko'rinish", description: "49-sonli umumiy o'rta ta'lim maktabining asosiy kirish qismi — o'zbek, qoraqalpoq va ingliz tillarida qutlov peshtaxtasi.", image_path: "entrance.jpg" },
@@ -1248,7 +1285,8 @@
   const hintPassword = document.getElementById("hint-password");
   const sidebar = document.getElementById("sidebar");
   const sidebarBackdrop = document.getElementById("sidebar-backdrop");
-  const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
+  const mainSidebarToggleBtn = document.getElementById("main-sidebar-toggle-btn");
+  const sidebarCloseBtn = document.getElementById("sidebar-close-btn");
 
   function syncHints() {
     hintUsername.classList.toggle("is-filled", loginUsername.value.trim().length > 0);
@@ -1576,16 +1614,98 @@
     } catch { /* ignore */ }
   }
 
-  function closeMobileSidebar() {
-    sidebar.classList.remove("expanded");
-    sidebarBackdrop.classList.add("hidden");
+  // ---- Kirib-chiqadigan chap panel (Desktop + Mobil) ----
+  const SIDEBAR_STATE_KEY = "maktab49_sidebar_collapsed";
+  const isMobileViewport = () => window.innerWidth <= 1024;
+
+  function updateSidebarAria() {
+    if (!mainSidebarToggleBtn) return;
+    const isOpen = isMobileViewport()
+      ? sidebar.classList.contains("mobile-open")
+      : !document.body.classList.contains("sidebar-collapsed");
+    mainSidebarToggleBtn.setAttribute("aria-expanded", String(isOpen));
   }
-  sidebarToggleBtn.addEventListener("click", () => {
-    const willOpen = !sidebar.classList.contains("expanded");
-    sidebar.classList.toggle("expanded", willOpen);
-    sidebarBackdrop.classList.toggle("hidden", !willOpen);
+
+  function closeMobileSidebar() {
+    sidebar.classList.remove("mobile-open");
+    sidebarBackdrop.classList.add("hidden");
+    updateSidebarAria();
+  }
+
+  function openMobileSidebar() {
+    sidebar.classList.add("mobile-open");
+    sidebarBackdrop.classList.remove("hidden");
+    updateSidebarAria();
+  }
+
+  function toggleSidebar() {
+    if (isMobileViewport()) {
+      if (sidebar.classList.contains("mobile-open")) closeMobileSidebar();
+      else openMobileSidebar();
+    } else {
+      const collapsed = document.body.classList.toggle("sidebar-collapsed");
+      try { localStorage.setItem(SIDEBAR_STATE_KEY, collapsed ? "1" : "0"); } catch { /* ignore */ }
+      updateSidebarAria();
+    }
+  }
+
+  function hideSidebar() {
+    if (isMobileViewport()) {
+      closeMobileSidebar();
+    } else {
+      document.body.classList.add("sidebar-collapsed");
+      try { localStorage.setItem(SIDEBAR_STATE_KEY, "1"); } catch { /* ignore */ }
+      updateSidebarAria();
+    }
+  }
+
+  try {
+    if (!isMobileViewport() && localStorage.getItem(SIDEBAR_STATE_KEY) === "1") {
+      document.body.classList.add("sidebar-collapsed");
+    }
+  } catch { /* ignore */ }
+  updateSidebarAria();
+
+  mainSidebarToggleBtn?.addEventListener("click", toggleSidebar);
+  sidebarCloseBtn?.addEventListener("click", hideSidebar);
+  sidebarBackdrop?.addEventListener("click", closeMobileSidebar);
+
+  window.addEventListener("resize", () => {
+    if (!isMobileViewport()) {
+      sidebar.classList.remove("mobile-open");
+      sidebarBackdrop.classList.add("hidden");
+    }
+    updateSidebarAria();
   });
-  sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sidebar.classList.contains("mobile-open")) {
+      closeMobileSidebar();
+    }
+  });
+
+  // Sensorli ekranda chapdan o'ngga tortib ochish / chapga tortib yopish
+  let touchStartX = null;
+  let touchStartY = null;
+  document.addEventListener("touchstart", (e) => {
+    if (!isMobileViewport() || !e.touches || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+    if (dy < 60) {
+      if (!sidebar.classList.contains("mobile-open") && touchStartX <= 28 && dx > 60) {
+        openMobileSidebar();
+      } else if (sidebar.classList.contains("mobile-open") && dx < -60) {
+        closeMobileSidebar();
+      }
+    }
+    touchStartX = null;
+    touchStartY = null;
+  }, { passive: true });
 
   function switchPage(pageKey) {
     if (state.currentPage === "events" && pageKey !== "events") {
