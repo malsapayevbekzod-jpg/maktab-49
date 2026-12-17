@@ -1405,6 +1405,7 @@
     gallery: "Sinf xonalari va galereya",
     location: "Maktab lokatsiyasi",
     contact: "Murojaatlar va aloqa",
+    ai: "AI Yordamchi — Savol-javob",
     security: "Boshqaruv va xavfsizlik",
   };
 
@@ -1519,10 +1520,8 @@
   const loginSubmitBtn = document.getElementById("login-submit-btn");
   const hintUsername = document.getElementById("hint-username");
   const hintPassword = document.getElementById("hint-password");
-  const sidebar = document.getElementById("sidebar");
-  const sidebarBackdrop = document.getElementById("sidebar-backdrop");
-  const mainSidebarToggleBtn = document.getElementById("main-sidebar-toggle-btn");
-  const sidebarCloseBtn = document.getElementById("sidebar-close-btn");
+  const topNavMenu = document.getElementById("top-nav-menu");
+  const mobileNavToggle = document.getElementById("mobile-nav-toggle");
 
   function syncHints() {
     hintUsername.classList.toggle("is-filled", loginUsername.value.trim().length > 0);
@@ -1880,98 +1879,25 @@
     } catch { /* ignore */ }
   }
 
-  // ---- Kirib-chiqadigan chap panel (Desktop + Mobil) ----
-  const SIDEBAR_STATE_KEY = "maktab49_sidebar_collapsed";
-  const isMobileViewport = () => window.innerWidth <= 1024;
-
-  function updateSidebarAria() {
-    if (!mainSidebarToggleBtn) return;
-    const isOpen = isMobileViewport()
-      ? sidebar.classList.contains("mobile-open")
-      : !document.body.classList.contains("sidebar-collapsed");
-    mainSidebarToggleBtn.setAttribute("aria-expanded", String(isOpen));
-  }
-
+  // ---- Yuqori menyu (Desktop + Mobil ochiluvchi menyu) ----
   function closeMobileSidebar() {
-    sidebar.classList.remove("mobile-open");
-    sidebarBackdrop.classList.add("hidden");
-    updateSidebarAria();
+    topNavMenu?.classList.remove("mobile-open");
+    mobileNavToggle?.setAttribute("aria-expanded", "false");
   }
 
-  function openMobileSidebar() {
-    sidebar.classList.add("mobile-open");
-    sidebarBackdrop.classList.remove("hidden");
-    updateSidebarAria();
-  }
-
-  function toggleSidebar() {
-    if (isMobileViewport()) {
-      if (sidebar.classList.contains("mobile-open")) closeMobileSidebar();
-      else openMobileSidebar();
-    } else {
-      const collapsed = document.body.classList.toggle("sidebar-collapsed");
-      try { localStorage.setItem(SIDEBAR_STATE_KEY, collapsed ? "1" : "0"); } catch { /* ignore */ }
-      updateSidebarAria();
-    }
-  }
-
-  function hideSidebar() {
-    if (isMobileViewport()) {
-      closeMobileSidebar();
-    } else {
-      document.body.classList.add("sidebar-collapsed");
-      try { localStorage.setItem(SIDEBAR_STATE_KEY, "1"); } catch { /* ignore */ }
-      updateSidebarAria();
-    }
-  }
-
-  try {
-    if (!isMobileViewport() && localStorage.getItem(SIDEBAR_STATE_KEY) === "1") {
-      document.body.classList.add("sidebar-collapsed");
-    }
-  } catch { /* ignore */ }
-  updateSidebarAria();
-
-  mainSidebarToggleBtn?.addEventListener("click", toggleSidebar);
-  sidebarCloseBtn?.addEventListener("click", hideSidebar);
-  sidebarBackdrop?.addEventListener("click", closeMobileSidebar);
+  mobileNavToggle?.addEventListener("click", () => {
+    const willOpen = !topNavMenu?.classList.contains("mobile-open");
+    topNavMenu?.classList.toggle("mobile-open", willOpen);
+    mobileNavToggle?.setAttribute("aria-expanded", String(willOpen));
+  });
 
   window.addEventListener("resize", () => {
-    if (!isMobileViewport()) {
-      sidebar.classList.remove("mobile-open");
-      sidebarBackdrop.classList.add("hidden");
-    }
-    updateSidebarAria();
+    if (window.innerWidth > 1024) closeMobileSidebar();
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && sidebar.classList.contains("mobile-open")) {
-      closeMobileSidebar();
-    }
+    if (e.key === "Escape") closeMobileSidebar();
   });
-
-  // Sensorli ekranda chapdan o'ngga tortib ochish / chapga tortib yopish
-  let touchStartX = null;
-  let touchStartY = null;
-  document.addEventListener("touchstart", (e) => {
-    if (!isMobileViewport() || !e.touches || e.touches.length !== 1) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
-  document.addEventListener("touchend", (e) => {
-    if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-    if (dy < 60) {
-      if (!sidebar.classList.contains("mobile-open") && touchStartX <= 28 && dx > 60) {
-        openMobileSidebar();
-      } else if (sidebar.classList.contains("mobile-open") && dx < -60) {
-        closeMobileSidebar();
-      }
-    }
-    touchStartX = null;
-    touchStartY = null;
-  }, { passive: true });
 
   function pauseAllNewsVideos() {
     document.querySelectorAll("#events-grid video, #instagram-grid video").forEach((v) => v.pause());
@@ -1988,9 +1914,18 @@
     state.currentPage = pageKey;
     document.querySelectorAll(".nav-item").forEach((btn) => btn.classList.toggle("active", btn.dataset.page === pageKey));
     document.querySelectorAll(".page-section").forEach((sec) => sec.classList.toggle("active", sec.id === `page-${pageKey}`));
-    document.getElementById("current-page-title").textContent = PAGE_TITLES[pageKey] || "Maktab 49";
+    const titleEl = document.getElementById("current-page-title");
+    if (titleEl) {
+      titleEl.textContent = PAGE_TITLES[pageKey] || "Maktab 49";
+      if (currentScript === "cyrillic") scheduleScriptRefresh();
+    }
+    document.getElementById("floating-ai-btn")?.classList.toggle("hidden", pageKey === "ai");
     closeMobileSidebar();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (pageKey === "ai") {
+      initAiWelcomeIfNeeded();
+      setTimeout(() => document.getElementById("ai-chat-input")?.focus(), 120);
+    }
   }
 
   document.querySelectorAll(".nav-item").forEach((btn) => btn.addEventListener("click", () => switchPage(btn.dataset.page)));
@@ -1998,10 +1933,12 @@
 
   // ---- 1. Bosh sahifa ----
   async function renderHome() {
-    document.getElementById("stat-students").textContent = state.school.total_students || "473";
+    animateStatCounter(document.getElementById("stat-students"), state.school.total_students || "473");
     document.getElementById("students-page-total").textContent = state.school.total_students || "473";
-    document.getElementById("stat-teachers").textContent = state.school.total_teachers || "43";
-    document.getElementById("stat-deputies").textContent = state.school.deputy_directors || "2";
+    animateStatCounter(document.getElementById("stat-teachers"), state.school.total_teachers || "43");
+    animateStatCounter(document.getElementById("stat-deputies"), state.school.deputy_directors || "2");
+    animateStatCounter(document.getElementById("stat-founded"), "1988");
+    statsAnimatedOnce = true;
     const p1 = state.school.phone_1 || "+998 88 654 30 06";
     const p2 = state.school.phone_2 || "+998 77 312 84 85";
     const hp = document.getElementById("hero-phones");
@@ -3313,6 +3250,472 @@
       )
       .join("");
   }
+
+  // ==================== 10. JONLI SOAT, RAQAMLAR ANIMATSIYASI, ALIFBO (LOTIN ↔ KIRILL) VA AI YORDAMCHI ====================
+
+  // ---- 10A. Jonli salomlashish + soat ----
+  function updateLiveGreeting() {
+    const el = document.getElementById("live-greeting-pill");
+    if (!el) return;
+    const now = new Date();
+    const h = now.getHours();
+    const greet = h >= 5 && h < 12 ? "Xayrli tong" : h >= 12 && h < 18 ? "Xayrli kun" : "Xayrli kech";
+    const hh = String(h).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const text = `${greet}! • ${hh}:${mm}`;
+    el.textContent = currentScript === "cyrillic" ? latinToCyrillic(text) : text;
+    origTextMap.set(el.firstChild, text);
+  }
+
+  let statsAnimatedOnce = false;
+  function animateStatCounter(el, targetVal) {
+    if (!el) return;
+    const num = parseInt(String(targetVal).replace(/\D/g, ""), 10);
+    if (Number.isNaN(num) || num <= 0 || statsAnimatedOnce) {
+      el.textContent = String(targetVal);
+      return;
+    }
+    const startVal = num > 1500 ? num - 40 : 0;
+    const duration = 700;
+    const startTs = performance.now();
+    function step(ts) {
+      const p = Math.min(1, (ts - startTs) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(startVal + (num - startVal) * eased));
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = String(targetVal);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---- 10B. O'zbek alifbosi almashtirgichi: Yangi (Lotin) ↔ Avvalgi (Kirill) ----
+  const SCRIPT_STORAGE_KEY = "maktab49_script_v1";
+  let currentScript = "latin";
+  const origTextMap = new WeakMap();
+  const origAttrMap = new WeakMap();
+  let isApplyingScript = false;
+  let scriptRefreshTimer = null;
+
+  const PROTECTED_TOKENS_RE = /(https?:\/\/\S+|@[A-Za-z0-9._-]+|\b(?:AI|Instagram|GitHub|Google|Yandex|Maps|GPS|PBKDF2-SHA256|PBKDF2|SHA256|HttpOnly|CSRF|MP4|WEBM|JPG|PNG|WEBP|IELTS|Reels|Token|Cloud|IT|OFY|MFY|Admin|Brute-Force|Maktab49![A-Za-z0-9]+|ghp_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)\b)/g;
+
+  function translitLatinSegment(seg) {
+    if (!/[A-Za-z]/.test(seg)) return seg;
+    let s = seg;
+    // Turli apostrof belgilarini yagona ko'rinishga keltirish
+    s = s.replace(/[ʻ’‘`´]/g, "'");
+
+    // 1) O', G' harflari (katta va kichik)
+    s = s.replace(/O'/g, "Ў").replace(/o'/g, "ў");
+    s = s.replace(/G'/g, "Ғ").replace(/g'/g, "ғ");
+
+    // 2) Ikki harfli tovushlar (Sh, Ch, Yo, Yu, Ya, Ye, Ts)
+    s = s.replace(/SH/g, "Ш").replace(/Sh/g, "Ш").replace(/sh/g, "ш");
+    s = s.replace(/CH/g, "Ч").replace(/Ch/g, "Ч").replace(/ch/g, "ч");
+    s = s.replace(/YO/g, "Ё").replace(/Yo/g, "Ё").replace(/yo/g, "ё");
+    s = s.replace(/YU/g, "Ю").replace(/Yu/g, "Ю").replace(/yu/g, "ю");
+    s = s.replace(/YA/g, "Я").replace(/Ya/g, "Я").replace(/ya/g, "я");
+    s = s.replace(/TS/g, "Ц").replace(/Ts/g, "Ц").replace(/ts/g, "ц");
+    s = s.replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ])YE/g, "$1Е").replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ])Ye/g, "$1Е").replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ])ye/g, "$1е");
+
+    // 3) So'z boshidagi E -> Э
+    s = s.replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ'])E/g, "$1Э").replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ'])e/g, "$1э");
+
+    // 4) So'z ichidagi tutuq belgisi (') -> ъ (masalan: ta'lim -> таълим, e'lon -> эълон)
+    s = s.replace(/([A-Za-zА-Яа-яЎўҚқҒғҲҳ])'([A-Za-z])/g, "$1ъ$2");
+
+    // 5) Yakka harflar xaritasi
+    const map = {
+      A: "А", a: "а", B: "Б", b: "б", D: "Д", d: "д", E: "Е", e: "е",
+      F: "Ф", f: "ф", G: "Г", g: "г", H: "Ҳ", h: "ҳ", I: "И", i: "и",
+      J: "Ж", j: "ж", K: "К", k: "к", L: "Л", l: "л", M: "М", m: "м",
+      N: "Н", n: "н", O: "О", o: "о", P: "П", p: "п", Q: "Қ", q: "қ",
+      R: "Р", r: "р", S: "С", s: "с", T: "Т", t: "т", U: "У", u: "у",
+      V: "В", v: "в", X: "Х", x: "х", Y: "Й", y: "й", Z: "З", z: "з",
+      C: "С", c: "с", W: "В", w: "в",
+    };
+    let out = "";
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      out += map[ch] !== undefined ? map[ch] : ch;
+    }
+    return out;
+  }
+
+  function latinToCyrillic(text) {
+    if (!text || typeof text !== "string") return text;
+    return text.split(PROTECTED_TOKENS_RE).map((part, idx) => (idx % 2 === 1 ? part : translitLatinSegment(part))).join("");
+  }
+
+  function cyrillicToLatin(text) {
+    if (!text || typeof text !== "string") return text;
+    const map = {
+      А: "A", а: "a", Б: "B", б: "b", В: "V", в: "v", Г: "G", г: "g",
+      Д: "D", д: "d", Е: "E", е: "e", Ё: "Yo", ё: "yo", Ж: "J", ж: "j",
+      З: "Z", з: "z", И: "I", и: "i", Й: "Y", й: "y", К: "K", к: "k",
+      Л: "L", л: "l", М: "M", м: "m", Н: "N", н: "n", О: "O", о: "o",
+      П: "P", п: "p", Р: "R", р: "r", С: "S", с: "s", Т: "T", т: "t",
+      У: "U", у: "u", Ф: "F", ф: "f", Х: "X", х: "x", Ц: "Ts", ц: "ts",
+      Ч: "Ch", ч: "ch", Ш: "Sh", ш: "sh", Ъ: "'", ъ: "'", Ы: "I", ы: "i",
+      Ь: "", ь: "", Э: "E", э: "e", Ю: "Yu", ю: "yu", Я: "Ya", я: "ya",
+      Ў: "O'", ў: "o'", Қ: "Q", қ: "q", Ғ: "G'", ғ: "g'", Ҳ: "H", ҳ: "h",
+    };
+    let out = "";
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      out += map[ch] !== undefined ? map[ch] : ch;
+    }
+    return out;
+  }
+
+  function isSkippedNode(node) {
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el) return true;
+    if (el.closest("[data-no-translit], script, style, code, pre, svg")) return true;
+    return false;
+  }
+
+  function applyScriptToSubtree(root, mode) {
+    if (!root) return;
+    isApplyingScript = true;
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !node.nodeValue.trim()) continue;
+        if (isSkippedNode(node)) continue;
+        if (!origTextMap.has(node)) {
+          origTextMap.set(node, node.nodeValue);
+        }
+        const orig = origTextMap.get(node);
+        const targetVal = mode === "cyrillic" ? latinToCyrillic(orig) : orig;
+        if (node.nodeValue !== targetVal) {
+          node.nodeValue = targetVal;
+        }
+      }
+
+      if (root.querySelectorAll) {
+        root.querySelectorAll("input[placeholder], textarea[placeholder], [title]").forEach((el) => {
+          if (isSkippedNode(el)) return;
+          if (el.tagName === "INPUT" && el.type === "password") return;
+          let saved = origAttrMap.get(el);
+          if (!saved) {
+            saved = {
+              placeholder: el.getAttribute("placeholder"),
+              title: el.getAttribute("title"),
+            };
+            origAttrMap.set(el, saved);
+          }
+          if (saved.placeholder) {
+            const val = mode === "cyrillic" ? latinToCyrillic(saved.placeholder) : saved.placeholder;
+            if (el.getAttribute("placeholder") !== val) el.setAttribute("placeholder", val);
+          }
+          if (saved.title) {
+            const val = mode === "cyrillic" ? latinToCyrillic(saved.title) : saved.title;
+            if (el.getAttribute("title") !== val) el.setAttribute("title", val);
+          }
+        });
+      }
+    } finally {
+      isApplyingScript = false;
+    }
+  }
+
+  function setScript(mode) {
+    currentScript = mode === "cyrillic" ? "cyrillic" : "latin";
+    try { localStorage.setItem(SCRIPT_STORAGE_KEY, currentScript); } catch { /* ignore */ }
+    document.querySelectorAll("[data-set-script]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.setScript === currentScript);
+    });
+    applyScriptToSubtree(document.body, currentScript);
+    document.title = currentScript === "cyrillic"
+      ? "Мактаб 49 — Таълим Платформаси | Элликқалъа, Сорибий ОФЙ"
+      : "Maktab 49 — Ta'lim Platformasi | Ellikqal'a, Soribiy OFY";
+  }
+
+  function scheduleScriptRefresh() {
+    if (currentScript !== "cyrillic") return;
+    clearTimeout(scriptRefreshTimer);
+    scriptRefreshTimer = setTimeout(() => applyScriptToSubtree(document.body, "cyrillic"), 30);
+  }
+
+  document.querySelectorAll("[data-set-script]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setScript(btn.dataset.setScript);
+      showToast(
+        currentScript === "cyrillic"
+          ? "Аввалги алифбога (Кирилл) ўтказилди ✓"
+          : "Yangi alifboga (Lotin) o'tkazildi ✓",
+        "success"
+      );
+    });
+  });
+
+  // Dinamik yuklanadigan bo'limlar ham avtomatik tanlangan alifboda ko'rinishi uchun MutationObserver
+  const scriptObserver = new MutationObserver(() => {
+    if (isApplyingScript || currentScript !== "cyrillic") return;
+    scheduleScriptRefresh();
+  });
+  scriptObserver.observe(document.body, { childList: true, subtree: true });
+
+  // ---- 10C. MAKTAB 49 AI YORDAMCHI (JONLI MA'LUMOTLARGA ASOSLANGAN) ----
+  const aiMessagesEl = document.getElementById("ai-chat-messages");
+  const aiForm = document.getElementById("ai-chat-form");
+  const aiInput = document.getElementById("ai-chat-input");
+  let aiInitialized = false;
+
+  function normalizeForSearch(str) {
+    return cyrillicToLatin(String(str || ""))
+      .toLowerCase()
+      .replace(/[ʻ’‘`´']/g, "'")
+      .replace(/[^a-z0-9'\s-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function appendAiMessage(role, text, actions = []) {
+    if (!aiMessagesEl) return;
+    const nowStr = new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+    const wrap = document.createElement("div");
+    wrap.className = `ai-msg ${role === "user" ? "is-user" : "is-bot"}`;
+
+    const displayText = currentScript === "cyrillic" ? latinToCyrillic(text) : text;
+    const actionsHtml = actions.length
+      ? `<div class="ai-msg-actions">${actions
+          .map((a) => {
+            const label = currentScript === "cyrillic" ? latinToCyrillic(a.label) : a.label;
+            if (a.href) {
+              return `<a class="ai-action-btn" href="${esc(a.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+            }
+            return `<button type="button" class="ai-action-btn" data-ai-goto="${esc(a.page || "home")}" ${a.tab ? `data-ai-tab="${esc(a.tab)}"` : ""}>${esc(label)}</button>`;
+          })
+          .join("")}</div>`
+      : "";
+
+    wrap.innerHTML = `
+      <div class="ai-msg-avatar">${role === "user" ? "Siz" : "AI"}</div>
+      <div class="ai-msg-bubble">
+        <div>${esc(displayText)}</div>
+        ${actionsHtml}
+        <div class="ai-msg-time">${nowStr}</div>
+      </div>`;
+
+    wrap.querySelectorAll("[data-ai-goto]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchPage(btn.dataset.aiGoto);
+        if (btn.dataset.aiTab) switchNewsTab(btn.dataset.aiTab);
+      });
+    });
+
+    aiMessagesEl.appendChild(wrap);
+    aiMessagesEl.scrollTop = aiMessagesEl.scrollHeight;
+  }
+
+  function initAiWelcomeIfNeeded() {
+    if (aiInitialized || !aiMessagesEl) return;
+    aiInitialized = true;
+    appendAiMessage(
+      "bot",
+      "Assalomu alaykum! Men Maktab 49 AI Yordamchisiman.\n\nSaytdagi bo'limlarni tushunishda, to'garaklar jadvali, rahbariyat, 43 nafar o'qituvchilar, maktab manzili, telefon raqamlari, Instagram videolari yoki murojaat yuborish bo'yicha istalgan savolingizni yozishingiz mumkin!\n\nYuqoridagi tayyor savollardan birini bosing yoki o'zingiz yozing.",
+      [
+        { label: "Yangiliklar →", page: "news" },
+        { label: "To'garaklar →", page: "clubs" },
+        { label: "O'qituvchilar →", page: "teachers" },
+      ]
+    );
+  }
+
+  function buildAiAnswer(rawQuestion) {
+    const q = normalizeForSearch(rawQuestion);
+    const s = state.school || {};
+    const clubs = state.clubs || [];
+    const teachers = state.teachers || [];
+    const leadership = state.leadership || [];
+    const announcements = state.announcements || [];
+    const events = state.events || [];
+    const achievements = state.achievements || [];
+    const igUrl = s.instagram_url || "https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw";
+    const p1 = s.phone_1 || "+998 88 654 30 06";
+    const p2 = s.phone_2 || "+998 77 312 84 85";
+
+    // 1. Alifbo (Lotin / Kirill) haqida
+    if (/(alifbo|lotin|kiril|kirill|yozuv|harf|shrift|til)/.test(q)) {
+      return {
+        text: "Saytning yuqori o'ng burchagida «Lotin | Кирилл» tugmasi joylashgan.\n\n• «Lotin» — yangi o'zbek alifbosiga o'tkazadi.\n• «Кирилл» — avvalgi (kirill) alifboga bir zumda o'tkazadi.\n\nTanlovingiz brauzerda saqlanib qoladi!",
+        actions: [{ label: "Bosh sahifaga qaytish", page: "home" }],
+      };
+    }
+
+    // 2. Tungi rejim / Dizayn haqida
+    if (/(tungi|qora|kunduz|rang|dizayn|tema|rejim)/.test(q)) {
+      return {
+        text: "Yuqori o'ng burchakdagi «Tungi rejim» (oy/quyosh belgisi) tugmasini bosib, saytni istalgan paytda yorug' yoki tungi ko'rinishga o'zgartirishingiz mumkin.",
+        actions: [{ label: "Bosh sahifa →", page: "home" }],
+      };
+    }
+
+    // 3. To'garaklar (Algebra, Ingliz tili, Fizika va boshqalar)
+    if (/(togarak|to'garak|algebra|matemat|ingliz|english|fizik|krujok|qoshimcha|qo'shimcha|dars)/.test(q)) {
+      const specific = clubs.filter((c) => {
+        const subj = normalizeForSearch(c.subject);
+        const teach = normalizeForSearch(c.teacher_name);
+        return q.includes(subj) || (subj.includes("ingliz") && q.includes("ingliz")) || (teach.split(" ")[0] && q.includes(teach.split(" ")[0]));
+      });
+      const list = specific.length ? specific : clubs;
+      const lines = list.map(
+        (c, i) => `${i + 1}. ${c.subject} to'garagi:\n   • O'qituvchi: ${c.teacher_name}\n   • Kunlari: ${c.days}\n   • Vaqti: ${c.time_range}\n   • Sinflar: ${c.grades}`
+      );
+      return {
+        text: `49-sonli maktabda faoliyat yuritayotgan fan to'garaklari (${list.length} ta):\n\n${lines.join("\n\n")}`,
+        actions: [{ label: "To'garaklar bo'limini ochish →", page: "clubs" }],
+      };
+    }
+
+    // 4. Rahbariyat / Direktor / Admin
+    if (/(direktor|rahbar|orinbosar|o'rinbosar|boshqar|admin|bekzod|elyor|muzaffar|gayrat|g'ayrat|ikram)/.test(q)) {
+      const lines = leadership.map((l) => `• ${l.position}: ${l.full_name}${l.phone ? ` (${l.phone})` : ""}`);
+      return {
+        text: `49-sonli maktab rahbariyati va ma'muriy tarkibi:\n\n${lines.join("\n")}\n\nEslatma: «Rahbariyat kirishi» tugmasi faqat Maktab direktori va Tizim administratori uchun. Oddiy mehmonlar saytning barcha bo'limlarini parolsiz erkin ko'rishi mumkin!`,
+        actions: [{ label: "Rahbariyat bo'limi →", page: "leadership" }],
+      };
+    }
+
+    // 5. Instagram va videolar
+    if (/(instagram|insta|reels|reel|video|lavha|tomosha)/.test(q)) {
+      return {
+        text: `Maktabimizning rasmiy Instagram sahifasi: @49_maktab_ellikqala.\n\nInstagram'ga joylangan videolar va maktab tadbirlarining videolavhalarini yuqori menyudagi «Yangiliklar» → «Instagram» hamda «Tadbirlar» bo'limlarida saytning o'zidan tomosha qilishingiz mumkin (${events.length} ta tadbir, ${(state.instagramPosts || []).length} ta Instagram videosi mavjud).`,
+        actions: [
+          { label: "Instagram videolari →", page: "news", tab: "instagram" },
+          { label: "Tadbirlar →", page: "news", tab: "events" },
+          { label: "@49_maktab_ellikqala ↗", href: igUrl },
+        ],
+      };
+    }
+
+    // 6. Yangiliklar, E'lonlar, Tadbirlar, Yutuqlar
+    if (/(yangilik|elon|e'lon|tadbir|yutuq|galaba|g'alaba|olimpiada|xabar)/.test(q)) {
+      const latestAnn = announcements[0] ? `• So'nggi e'lon: «${announcements[0].title}» (${announcements[0].date})` : "";
+      return {
+        text: `Yuqori menyudagi «Yangiliklar» bo'limi 4 ta qismdan iborat:\n1. E'lonlar (${announcements.length} ta)\n2. Tadbirlar — rasm va videolar (${events.length} ta)\n3. Yutuqlar — olimpiada va tanlov g'oliblari (${achievements.length} ta)\n4. Instagram — @49_maktab_ellikqala videolari\n\n${latestAnn}`,
+        actions: [
+          { label: "E'lonlar →", page: "news", tab: "announcements" },
+          { label: "Tadbirlar →", page: "news", tab: "events" },
+          { label: "Yutuqlar →", page: "news", tab: "achievements" },
+        ],
+      };
+    }
+
+    // 7. Manzil / Lokatsiya / Xarita
+    if (/(manzil|qayer|qayda|joylash|lokatsiya|xarita|map|gps|koordinat|soribiy|barhayot|ellikqal)/.test(q)) {
+      const lat = s.location_lat || "41.572770";
+      const lng = s.location_lng || "60.890981";
+      return {
+        text: `49-sonli umumiy o'rta ta'lim maktabi manzili:\n📍 ${s.location_detail || "Qoraqalpog'iston Respublikasi, Ellikqal'a tumani, Soribiy OFY (Barhayot MFY, Xabarchi ko'chasi, 305-uy)"}\n\nGPS koordinatalari: ${lat}, ${lng}\n«Lokatsiya» bo'limida sun'iy yo'ldosh xaritasi hamda Google/Yandex Maps havolalari mavjud.`,
+        actions: [
+          { label: "Lokatsiya bo'limi →", page: "location" },
+          { label: "Google Maps'da ochish ↗", href: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` },
+        ],
+      };
+    }
+
+    // 8. Telefon / Aloqa / Murojaat
+    if (/(telefon|raqam|aloqa|murojaat|qongiroq|qo'ng'iroq|boglan|bog'lan|shikoyat|savol yubor)/.test(q)) {
+      return {
+        text: `Maktab bilan bog'lanish va elektron murojaat yuborish:\n📞 Telefon 1: ${p1}\n📞 Telefon 2: ${p2}\n👤 Tizim administratori: ${s.admin_name || "Matsapayev Bekzod Dilshod o'g'li"}\n\nShuningdek, «Murojaatlar» bo'limidagi elektron forma orqali bevosita xabar yuborishingiz mumkin.`,
+        actions: [{ label: "Murojaatlar bo'limi →", page: "contact" }],
+      };
+    }
+
+    // 9. Aniq o'qituvchi ismini qidirish (43 nafar ichidan!)
+    const tokens = q.split(" ").filter((w) => w.length >= 4 && !["maktab", "haqida", "ustoz", "oqituvchi", "o'qituvchi", "qachon", "qayerda", "kimlar", "nechta", "boladi", "bo'ladi", "saytni", "saytda"].includes(w));
+    if (tokens.length) {
+      const matchedTeachers = teachers.filter((t) => {
+        const tn = normalizeForSearch(t.full_name);
+        return tokens.some((tok) => tn.includes(tok));
+      });
+      if (matchedTeachers.length > 0 && matchedTeachers.length <= 6) {
+        const lines = matchedTeachers.map((t) => `• ${t.full_name} — ${t.subject} (${t.category})`);
+        return {
+          text: `So'rovingiz bo'yicha topilgan 49-maktab xodimi:\n\n${lines.join("\n")}\n\nBarcha ${teachers.length} nafar o'qituvchini «O'qituvchilar» bo'limida ko'rishingiz mumkin.`,
+          actions: [{ label: "O'qituvchilar ro'yxati →", page: "teachers" }],
+        };
+      }
+    }
+
+    // 10. O'qituvchilar / O'quvchilar / Sinf xonalari / Maktab tarixi
+    if (/(oqituvchi|o'qituvchi|ustoz|pedagog|oquvchi|o'quvchi|nechta|soni|qachon ochilgan|1988|sinf|kutubxona|rasm|galereya)/.test(q)) {
+      return {
+        text: `49-sonli maktabning asosiy ko'rsatkichlari:\n• Tashkil etilgan sana: ${s.founded_date || "01/09/1988"}\n• Jami o'quvchilar: ${s.total_students || "473"} nafar (1–11-sinflar)\n• Jami o'qituvchilar: ${s.total_teachers || teachers.length} nafar (tizimda barcha ${teachers.length} nafar ustoz kiritilgan)\n• Direktor o'rinbosarlari: ${s.deputy_directors || "2"} nafar\n• Maktab fotolari: ${(state.gallery || []).length} ta rasm «Sinf xonalari» bo'limida joylashgan.`,
+        actions: [
+          { label: "O'qituvchilar (43) →", page: "teachers" },
+          { label: "O'quvchilar →", page: "students" },
+          { label: "Sinf xonalari →", page: "gallery" },
+        ],
+      };
+    }
+
+    // 11. Kirish / Parol / Admin tahrirlash
+    if (/(kirish|login|parol|tahrir|ozgartir|o'zgartir|yuklash|boshqaruv)/.test(q)) {
+      return {
+        text: "Saytdan foydalanish uchun oddiy o'quvchi va ota-onalarga login-parol KERAK EMAS — hamma bo'limlar ochiq!\n\nFaqat Maktab direktori va Tizim administratori yuqori o'ng burchakdagi «Rahbariyat kirishi» tugmasi orqali kirib, yangiliklar, videolar, to'garaklar va o'qituvchilarni saytning o'zidan tahrirlay oladi (4 marta xato kiritilsa 120 soniya bloklanadi).",
+        actions: [{ label: "Bosh sahifa →", page: "home" }],
+      };
+    }
+
+    // 12. Umumiy qo'llanma (saytni tushunmaganlar uchun)
+    return {
+      text: `49-sonli maktab platformasi bo'yicha to'liq qo'llanma:\n\nYuqoridagi menyudan kerakli bo'limni tanlang:\n• Bosh sahifa — maktab haqida qisqacha ma'lumot va ko'rsatkichlar\n• Yangiliklar — E'lonlar, Tadbirlar (rasm/video), Yutuqlar va Instagram videolari\n• To'garaklar — Algebra, Ingliz tili va Fizika to'garaklari jadvali\n• Rahbariyat va O'qituvchilar — 43 nafar ustoz va rahbarlar ro'yxati\n• O'quvchilar va Sinf xonalari — ta'lim bosqichlari va maktab fotolari\n• Lokatsiya va Murojaatlar — xarita, telefonlar (${p1}) va onlayn murojaat\n\nYuqori o'ng burchakda «Lotin | Кирилл» alifbo tugmasi va «Tungi rejim» mavjud!`,
+      actions: [
+        { label: "Yangiliklar →", page: "news" },
+        { label: "To'garaklar →", page: "clubs" },
+        { label: "Lokatsiya →", page: "location" },
+        { label: "Murojaatlar →", page: "contact" },
+      ],
+    };
+  }
+
+  function handleAiQuestion(questionText) {
+    const clean = String(questionText || "").trim();
+    if (!clean) return;
+    initAiWelcomeIfNeeded();
+    appendAiMessage("user", clean);
+    if (aiInput) aiInput.value = "";
+
+    // Jonli "AI yozmoqda..." animatsiyasi
+    const typingEl = document.createElement("div");
+    typingEl.className = "ai-msg is-bot";
+    typingEl.innerHTML = `<div class="ai-msg-avatar">AI</div><div class="ai-msg-bubble"><div class="ai-typing-dots"><span></span><span></span><span></span></div></div>`;
+    aiMessagesEl?.appendChild(typingEl);
+    if (aiMessagesEl) aiMessagesEl.scrollTop = aiMessagesEl.scrollHeight;
+
+    setTimeout(() => {
+      typingEl.remove();
+      const reply = buildAiAnswer(clean);
+      appendAiMessage("bot", reply.text, reply.actions || []);
+    }, 340);
+  }
+
+  aiForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleAiQuestion(aiInput?.value || "");
+  });
+
+  document.querySelectorAll("[data-ai-prompt]").forEach((btn) => {
+    btn.addEventListener("click", () => handleAiQuestion(btn.dataset.aiPrompt));
+  });
+
+  document.getElementById("ai-clear-btn")?.addEventListener("click", () => {
+    if (aiMessagesEl) aiMessagesEl.innerHTML = "";
+    aiInitialized = false;
+    initAiWelcomeIfNeeded();
+  });
+
+  // Boshlang'ich alifbo va jonli soatni ishga tushirish
+  try {
+    const savedScript = localStorage.getItem(SCRIPT_STORAGE_KEY);
+    if (savedScript === "cyrillic") setScript("cyrillic");
+  } catch { /* ignore */ }
+  updateLiveGreeting();
+  setInterval(updateLiveGreeting, 30000);
 
   checkSession();
 })();

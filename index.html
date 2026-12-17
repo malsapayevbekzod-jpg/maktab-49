@@ -3,15 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1f29" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Maktab 49 — Ta'lim Platformasi | Ellikqal'a, Soribiy OFY</title>
   <link rel="icon" type="image/svg+xml" href="logo-49.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
+  <!-- Jonli harakatlanuvchi zamonaviy aurora fon -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
 
   <!-- ==================== 1. LOGIN EKRANI (Faqat Direktor va Admin uchun) ==================== -->
   <div id="login-view" class="login-page hidden">
@@ -27,6 +33,10 @@
           </div>
         </div>
         <div class="login-topbar-meta">
+          <div class="script-switcher" data-no-translit role="group" aria-label="Alifbo tanlash">
+            <button type="button" class="script-btn active" data-set-script="latin" title="Yangi alifbo (Lotin)">Lotin</button>
+            <button type="button" class="script-btn" data-set-script="cyrillic" title="Avvalgi alifbo (Kirill)">Кирилл</button>
+          </div>
           <button type="button" id="back-to-site-btn" class="btn-outline-sm">
             ← Saytga qaytish
           </button>
@@ -134,166 +144,147 @@
     </main>
   </div>
 
-  <!-- ==================== 2. ASOSIY PLATFORMA (BARCHA UCHUN OCHIQ KUZATISH) ==================== -->
+  <!-- ==================== 2. ASOSIY PLATFORMA (YUQORI MENYU VA INTERAKTIV DIZAYN) ==================== -->
   <div id="app-view" class="app-shell">
 
-    <!-- Mobil kengaytirilganda orqa fon qorayishi -->
-    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
-
-    <!-- CHAP TARAF PANELI (Kirib-chiqadigan navigatsiya paneli) -->
-    <aside id="sidebar" class="sidebar" aria-label="Asosiy sahifalar menyusi">
-      <div class="sidebar-header">
-        <div class="sidebar-brand">
-          <img src="logo-49.svg" alt="49-maktab logotipi" class="sidebar-logo-img" />
-          <div class="sidebar-brand-text">
-            <strong>Maktab 49</strong>
-            <span>Ta'lim platformasi</span>
-          </div>
-        </div>
-        <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Panelni yopish" title="Chap panelni yashirish">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-      </div>
-
-      <nav class="sidebar-nav" id="sidebar-nav">
-        <button type="button" class="nav-item active" data-page="home">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          </span>
-          <span class="nav-label">Bosh sahifa</span>
-          <span class="nav-mini">Asosiy</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="news">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
-          </span>
-          <span class="nav-label">Yangiliklar</span>
-          <span class="nav-mini">Yangilik</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="clubs">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
-          </span>
-          <span class="nav-label">To'garaklar</span>
-          <span class="nav-mini">To'garak</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="leadership">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .8-4.5 4.2 1.1 6L12 16l-5.6 3 1.1-6L3 8.8 9 8z"/></svg>
-          </span>
-          <span class="nav-label">Rahbariyat</span>
-          <span class="nav-mini">Rahbar</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="teachers">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </span>
-          <span class="nav-label">O'qituvchilar</span>
-          <span class="nav-mini">Ustoz</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="students">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          </span>
-          <span class="nav-label">O'quvchilar</span>
-          <span class="nav-mini">O'quvchi</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="gallery">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          </span>
-          <span class="nav-label">Sinf xonalari</span>
-          <span class="nav-mini">Xonalar</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="location">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </span>
-          <span class="nav-label">Lokatsiya</span>
-          <span class="nav-mini">Xarita</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="contact">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          </span>
-          <span class="nav-label">Murojaatlar</span>
-          <span class="nav-mini">Aloqa</span>
-        </button>
-
-        <button type="button" class="nav-item admin-only hidden" data-page="security">
-          <span class="nav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-          </span>
-          <span class="nav-label">Boshqaruv</span>
-          <span class="nav-mini">Admin</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <a
-          class="sidebar-instagram-btn"
-          href="https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="49-maktab rasmiy Instagram sahifasi"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          <span>Instagram (@49_maktab)</span>
-        </a>
-        <div id="guest-footer-box" class="guest-only">
-          <button type="button" class="staff-login-btn" data-open-login title="Faqat Direktor va Admin uchun kirish">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-            <span class="logout-text">Rahbariyat kirishi</span>
-          </button>
-        </div>
-        <div id="auth-footer-box" class="admin-only hidden" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="user-profile-box">
-            <div id="user-avatar" class="user-avatar">MB</div>
-            <div class="user-info">
-              <strong id="user-fullname">Foydalanuvchi</strong>
-              <span id="user-role-label">Rol</span>
+    <!-- YUQORI NAVIGATSIYA PANELI (Barcha bo'limlar yuqorida + Burchakda Alifbo & Rejim) -->
+    <header id="top-navbar" class="top-navbar" role="banner">
+      <div class="top-navbar-inner">
+        <!-- 1-qator: Logotip + O'ng burchak boshqaruvi (Alifbo, Tungi rejim, Instagram, Kirish) -->
+        <div class="top-bar-upper">
+          <button type="button" class="brand-home-btn" data-goto="home" title="Bosh sahifaga o'tish">
+            <img src="logo-49.svg" alt="49-maktab logotipi" class="top-logo-img" />
+            <div class="top-brand-text">
+              <strong>Maktab 49</strong>
+              <span>Soribiy OFY • Ellikqal'a tumani</span>
             </div>
-          </div>
-          <button type="button" id="logout-btn" class="logout-btn" title="Tizimdan chiqish">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span class="logout-text">Chiqish</span>
           </button>
+
+          <div class="top-corner-controls">
+            <!-- Burchakdagi Yangi (Lotin) ↔ Avvalgi (Kirill) alifbo almashtirgich -->
+            <div class="script-switcher" data-no-translit role="group" aria-label="Alifboni o'zgartirish">
+              <button type="button" class="script-btn active" data-set-script="latin" title="Yangi alifbo (Lotin yozuvi)">Lotin</button>
+              <button type="button" class="script-btn" data-set-script="cyrillic" title="Avvalgi alifbo (Kirill yozuvi)">Кирилл</button>
+            </div>
+
+            <a
+              class="top-ig-icon-btn"
+              href="https://www.instagram.com/49_maktab_ellikqala?fqnt=aWg1MDdneXB4eHVw"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="49-maktab rasmiy Instagram sahifasi (@49_maktab_ellikqala)"
+              aria-label="Instagram"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              <span class="hide-sm" data-no-translit>Instagram</span>
+            </a>
+
+            <button type="button" class="theme-toggle-btn top-theme-btn" data-theme-toggle aria-label="Tungi yoki kunduzgi rejimni almashtirish">
+              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg class="icon-sun hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <span class="theme-toggle-label hide-sm">Tungi rejim</span>
+            </button>
+
+            <button type="button" class="top-login-pill guest-only" data-open-login title="Faqat Direktor va Admin uchun">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="hide-xs">Rahbariyat kirishi</span>
+            </button>
+
+            <div id="auth-topbar-box" class="top-auth-group admin-only hidden">
+              <div class="top-user-chip">
+                <div id="user-avatar" class="user-avatar">MB</div>
+                <div class="user-info hide-md">
+                  <strong id="user-fullname">Foydalanuvchi</strong>
+                  <span id="user-role-label">Rol</span>
+                </div>
+              </div>
+              <button type="button" id="logout-btn" class="top-logout-btn" title="Tizimdan chiqish">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span class="hide-sm">Chiqish</span>
+              </button>
+            </div>
+
+            <button type="button" id="mobile-nav-toggle" class="mobile-nav-toggle" aria-label="Menyuni ochish" aria-expanded="false">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+          </div>
         </div>
+
+        <!-- 2-qator: Barcha bo'limlar yuqorida (Gorizontal interaktiv menyu + AI bo'limi!) -->
+        <nav class="top-nav-menu" id="top-nav-menu" aria-label="Asosiy sahifalar menyusi">
+          <button type="button" class="nav-item active" data-page="home">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+            <span class="nav-label">Bosh sahifa</span>
+          </button>
+
+          <button type="button" class="nav-item" data-page="news">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span>
+            <span class="nav-label">Yangiliklar</span>
+          </button>
+
+          <button type="button" class="nav-item" data-page="clubs">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg></span>
+            <span class="nav-label">To'garaklar</span>
+          </button>
+
+          <button type="button" class="nav-item" data-page="leadership">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .8-4.5 4.2 1.1 6L12 16l-5.6 3 1.1-6L3 8.8 9 8z"/></svg></span>
+            <span class="nav-label">Rahbariyat</span>
+          </button>
+
+          <button type="button" class="nav-item" data-page="teachers">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span class="nav-label">O'qituvchilar</span>
+          </button>
+
+          <button type="button" class="nav-item" data-page="students">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+            <span class="nav-label">O'quvchilar</span>
+          </button>
+
+          <button type="button" class="nav-item" data-page="gallery">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+            <span class="nav-label">Sinf xonalari</span>
+          </button>
+
+          <button type="button" class="nav-item" data-page="location">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span class="nav-label">Lokatsiya</span>
+          </button>
+
+          <button type="button" class="nav-item" data-page="contact">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <span class="nav-label">Murojaatlar</span>
+          </button>
+
+          <button type="button" class="nav-item nav-item-ai" data-page="ai">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg></span>
+            <span class="nav-label">AI Yordamchi</span>
+          </button>
+
+          <button type="button" class="nav-item admin-only hidden" data-page="security">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <span class="nav-label">Boshqaruv</span>
+          </button>
+        </nav>
       </div>
-    </aside>
+    </header>
 
     <!-- ASOSIY KONTENT QISMI -->
     <main class="main-content" id="main-content">
       <div class="content-container">
 
-        <!-- Sahifa sarlavha chizig'i + Chap panelni ochish/yopish tugmasi -->
+        <!-- Sahifa sarlavha chizig'i -->
         <div class="page-status-bar">
-          <div class="page-title-with-toggle">
-            <button type="button" id="main-sidebar-toggle-btn" class="main-menu-btn" aria-label="Chap panelni ochish yoki yopish" title="Chap panelni ochish / yopish">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
-            <div>
-              <div class="breadcrumb-small">Qoraqalpog'iston Respublikasi • Ellikqal'a tumani • Soribiy OFY</div>
-              <h2 id="current-page-title" class="page-main-title">Bosh sahifa</h2>
-            </div>
+          <div>
+            <div class="breadcrumb-small">Qoraqalpog'iston Respublikasi • Ellikqal'a tumani • Soribiy OFY</div>
+            <h2 id="current-page-title" class="page-main-title">Bosh sahifa</h2>
           </div>
           <div class="status-pills">
-            <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Tungi yoki kunduzgi rejimni almashtirish">
-              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              <svg class="icon-sun hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-              <span class="theme-toggle-label">Tungi rejim</span>
-            </button>
-            <button type="button" class="top-login-pill guest-only" data-open-login>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Rahbariyat kirishi</span>
+            <span id="live-greeting-pill" class="live-greeting-pill">Xush kelibsiz!</span>
+            <button type="button" class="ai-quick-pill" data-goto="ai">
+              <span class="ai-spark-dot"></span>
+              <span>AI dan so'rash</span>
             </button>
             <span class="pill-live admin-only hidden">
               <span class="dot-green"></span>
@@ -881,6 +872,55 @@
           </article>
         </section>
 
+        <!-- ========== SAHIFA 8B: AI YORDAMCHI (SAYT BO'YICHA INTERAKTIV SAVOL-JAVOB) ========== -->
+        <section id="page-ai" class="page-section">
+          <div class="ai-layout">
+            <article class="card ai-chat-card">
+              <div class="ai-chat-header">
+                <div class="ai-bot-identity">
+                  <div class="ai-avatar-pulse" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
+                  </div>
+                  <div>
+                    <h3>Maktab 49 AI Yordamchi</h3>
+                    <p>Saytni tushunmadingizmi? Istalgan savolingizni yozing — darhol aniq javob va kerakli bo'limga havola beraman!</p>
+                  </div>
+                </div>
+                <button type="button" id="ai-clear-btn" class="btn-outline-sm">Suhbatni tozalash</button>
+              </div>
+
+              <!-- Tezkor tayyor savollar -->
+              <div class="ai-quick-chips" id="ai-quick-chips">
+                <button type="button" class="ai-chip" data-ai-prompt="Sayt haqida qisqacha tushuntirib ber">Sayt haqida qisqacha</button>
+                <button type="button" class="ai-chip" data-ai-prompt="To'garaklar qachon va kim tomonidan o'tiladi?">To'garaklar jadvali</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Maktab direktori va rahbariyati kimlar?">Maktab direktori kim?</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Maktab manzili va telefon raqamlari qanday?">Manzil va telefonlar</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Instagram sahifa va videolar qayerda?">Instagram va videolar</button>
+                <button type="button" class="ai-chip" data-ai-prompt="O'qituvchilar va o'quvchilar soni nechta?">O'qituvchilar va o'quvchilar</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Qanday murojaat yuborsam bo'ladi?">Murojaat yuborish</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Alifboni lotin va kirillga qanday o'zgartiraman?">Alifboni o'zgartirish</button>
+              </div>
+
+              <!-- Xabarlar oynasi -->
+              <div id="ai-chat-messages" class="ai-chat-messages" aria-live="polite"></div>
+
+              <!-- Savol yuborish formasi -->
+              <form id="ai-chat-form" class="ai-chat-form" autocomplete="off">
+                <input
+                  id="ai-chat-input"
+                  type="text"
+                  placeholder="Sayt yoki 49-maktab haqida savolingizni yozing (masalan: Algebra to'garagi qachon?)..."
+                  required
+                />
+                <button type="submit" id="ai-send-btn" class="btn-primary ai-send-btn">
+                  <span>Yuborish</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </form>
+            </article>
+          </div>
+        </section>
+
         <!-- ========== SAHIFA 9: XAVFSIZLIK VA SOZLAMALAR ========== -->
         <section id="page-security" class="page-section">
           <div class="security-overview-banner">
@@ -1430,8 +1470,14 @@
     <button type="button" id="lb-next" class="lb-btn lb-next" aria-label="Keyingi rasm">&#10095;</button>
   </div>
 
+  <!-- Har qanday sahifadan tezkor AI yordamchi tugmasi -->
+  <button type="button" id="floating-ai-btn" class="floating-ai-btn" data-goto="ai" title="Savolingiz bormi? AI Yordamchidan so'rang!" aria-label="AI Yordamchini ochish">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
+    <span>AI Yordam</span>
+  </button>
+
   <div id="global-toast" class="global-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
