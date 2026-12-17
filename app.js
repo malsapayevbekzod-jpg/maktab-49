@@ -3808,7 +3808,7 @@
     // 7. Informatika & Dasturlash
     if (/(python|html|css|javascript|dastur|kod|algoritm|kompyuter|sun'iy intellekt|kiber)/.test(q)) {
       return {
-        text: "**Informatika va Dasturlash asoslari:**\n\n• **HTML** — veb-sahifaning tuzilishi (skeleti)\n• **CSS** — sahifaning dizayni, ranglari va animatsiyasi\n• **JavaScript** — sahifani interaktiv va jonli qiluvchi til\n• **Python** — sun'iy intellekt, tahlil va backend dasturlash uchun eng qulay zamonaviy til\n\n*Misol (Python):* `print("Salom, Maktab 49!")`",
+        text: "**Informatika va Dasturlash asoslari:**\n\n• **HTML** — veb-sahifaning tuzilishi (skeleti)\n• **CSS** — sahifaning dizayni, ranglari va animatsiyasi\n• **JavaScript** — sahifani interaktiv va jonli qiluvchi til\n• **Python** — sun'iy intellekt, tahlil va backend dasturlash uchun eng qulay zamonaviy til\n\n*Misol (Python):* `print('Salom, Maktab 49!')`",
         actions: [{ label: "🧠 IQ Test →", page: "iq" }],
       };
     }
