@@ -1,22 +1,24 @@
 <!DOCTYPE html>
-<html lang="uz" data-theme="light">
+<html lang="uz">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1026" />
   <title>Maktab 49 — Ta'lim Platformasi | Ellikqal'a, Soribiy OFY</title>
   <link rel="icon" type="image/svg+xml" href="logo-49.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body>
-  <!-- Jonli harakatlanuvchi zamonaviy aurora fon -->
+  <!-- Jonli interaktiv zarralar va aurora harakatlanuvchi fon -->
+  <canvas id="bg-particles" class="bg-particles" aria-hidden="true"></canvas>
   <div class="ambient-bg" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
     <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
   </div>
 
   <!-- ==================== 1. LOGIN EKRANI (Faqat Direktor va Admin uchun) ==================== -->
@@ -34,16 +36,11 @@
         </div>
         <div class="login-topbar-meta">
           <div class="script-switcher" data-no-translit role="group" aria-label="Alifbo tanlash">
-            <button type="button" class="script-btn active" data-set-script="latin" title="Yangi alifbo (Lotin)">Lotin</button>
-            <button type="button" class="script-btn" data-set-script="cyrillic" title="Avvalgi alifbo (Kirill)">Кирилл</button>
+            <button type="button" class="script-btn active" data-set-script="current" title="Hozirgi alifbo (O', G', Sh, Ch)">Hozirgi</button>
+            <button type="button" class="script-btn" data-set-script="reformed" title="Yangilangan alifbo (Ō, Ḡ, Ş, Ç)">Yangilangan</button>
           </div>
           <button type="button" id="back-to-site-btn" class="btn-outline-sm">
             ← Saytga qaytish
-          </button>
-          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Tungi yoki kunduzgi rejimni almashtirish">
-            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <svg class="icon-sun hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            <span class="theme-toggle-label">Tungi rejim</span>
           </button>
         </div>
       </div>
@@ -161,10 +158,10 @@
           </button>
 
           <div class="top-corner-controls">
-            <!-- Burchakdagi Yangi (Lotin) ↔ Avvalgi (Kirill) alifbo almashtirgich -->
+            <!-- Burchakdagi Hozirgi (O', Sh) ↔ Yangilangan (Ō, Ş) alifbo almashtirgichi -->
             <div class="script-switcher" data-no-translit role="group" aria-label="Alifboni o'zgartirish">
-              <button type="button" class="script-btn active" data-set-script="latin" title="Yangi alifbo (Lotin yozuvi)">Lotin</button>
-              <button type="button" class="script-btn" data-set-script="cyrillic" title="Avvalgi alifbo (Kirill yozuvi)">Кирилл</button>
+              <button type="button" class="script-btn active" data-set-script="current" title="Hozirgi alifbo (O', G', Sh, Ch)">Hozirgi</button>
+              <button type="button" class="script-btn" data-set-script="reformed" title="Yangilangan alifbo (Ō, Ḡ, Ş, Ç)">Yangilangan</button>
             </div>
 
             <a
@@ -178,12 +175,6 @@
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
               <span class="hide-sm" data-no-translit>Instagram</span>
             </a>
-
-            <button type="button" class="theme-toggle-btn top-theme-btn" data-theme-toggle aria-label="Tungi yoki kunduzgi rejimni almashtirish">
-              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              <svg class="icon-sun hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-              <span class="theme-toggle-label hide-sm">Tungi rejim</span>
-            </button>
 
             <button type="button" class="top-login-pill guest-only" data-open-login title="Faqat Direktor va Admin uchun">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -255,6 +246,11 @@
           <button type="button" class="nav-item" data-page="contact">
             <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
             <span class="nav-label">Murojaatlar</span>
+          </button>
+
+          <button type="button" class="nav-item nav-item-iq" data-page="iq">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg></span>
+            <span class="nav-label">IQ Test</span>
           </button>
 
           <button type="button" class="nav-item nav-item-ai" data-page="ai">
@@ -361,6 +357,29 @@
                 <div class="stat-value" id="stat-founded">1988</div>
                 <div class="stat-label">01/09/1988 dan beri</div>
               </div>
+            </article>
+          </div>
+
+          <!-- Interaktiv tezkor blok: IQ Test + AI Yordamchi -->
+          <div class="interactive-spotlight-row">
+            <article class="spotlight-card spotlight-iq" data-goto="iq">
+              <div class="spotlight-icon">🧠</div>
+              <div class="spotlight-body">
+                <span class="spotlight-badge">Interaktiv sinov • 12 savol</span>
+                <h3>IQ darajangizni hoziroq tekshiring!</h3>
+                <p>Mantiq, matematika va fazoviy fikrlash savollarini yechib, shaxsiy IQ ballingiz va tahlilini oling.</p>
+              </div>
+              <span class="spotlight-cta">Testni boshlash →</span>
+            </article>
+
+            <article class="spotlight-card spotlight-ai" data-goto="ai">
+              <div class="spotlight-icon">✨</div>
+              <div class="spotlight-body">
+                <span class="spotlight-badge">ChatGPT uslubidagi aqlli suhbat</span>
+                <h3>Maktab 49 AI Yordamchi bilan suhbatlashing</h3>
+                <p>Sayt, darslar, matematika misollari, fizika formulalari yoki ingliz tili bo'yicha istalgan savolga aniq javob oling.</p>
+              </div>
+              <span class="spotlight-cta">Savol berish →</span>
             </article>
           </div>
 
@@ -891,14 +910,14 @@
 
               <!-- Tezkor tayyor savollar -->
               <div class="ai-quick-chips" id="ai-quick-chips">
-                <button type="button" class="ai-chip" data-ai-prompt="Sayt haqida qisqacha tushuntirib ber">Sayt haqida qisqacha</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Sayt haqida qisqacha tushuntirib ber">Sayt haqida</button>
                 <button type="button" class="ai-chip" data-ai-prompt="To'garaklar qachon va kim tomonidan o'tiladi?">To'garaklar jadvali</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Maktab direktori va rahbariyati kimlar?">Maktab direktori kim?</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Maktab manzili va telefon raqamlari qanday?">Manzil va telefonlar</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Instagram sahifa va videolar qayerda?">Instagram va videolar</button>
-                <button type="button" class="ai-chip" data-ai-prompt="O'qituvchilar va o'quvchilar soni nechta?">O'qituvchilar va o'quvchilar</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Qanday murojaat yuborsam bo'ladi?">Murojaat yuborish</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Alifboni lotin va kirillga qanday o'zgartiraman?">Alifboni o'zgartirish</button>
+                <button type="button" class="ai-chip" data-ai-prompt="25 * 48 + 120 nechchi bo'ladi?">Matematika misoli</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Kvadrat tenglama formulasi qanday?">Algebra formulasi</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Nyutonning qonunlarini tushuntirib ber">Fizika qonunlari</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Ingliz tilida Present Simple qanday ishlatiladi?">Ingliz tili</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Maktab direktori va rahbariyati kimlar?">Rahbariyat</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Yangilangan alifboga qanday o'tkazaman?">Yangilangan alifbo</button>
               </div>
 
               <!-- Xabarlar oynasi -->
@@ -909,7 +928,7 @@
                 <input
                   id="ai-chat-input"
                   type="text"
-                  placeholder="Sayt yoki 49-maktab haqida savolingizni yozing (masalan: Algebra to'garagi qachon?)..."
+                  placeholder="Istalgan savolingizni yozing (sayt, matematika, fizika, ingliz tili, maktab)..."
                   required
                 />
                 <button type="submit" id="ai-send-btn" class="btn-primary ai-send-btn">
@@ -917,6 +936,115 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                 </button>
               </form>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== SAHIFA 8C: INTERAKTIV IQ TEST ========== -->
+        <section id="page-iq" class="page-section">
+          <div class="iq-layout">
+            <!-- 1) Boshlash ekrani -->
+            <article id="iq-start-screen" class="card iq-card iq-start-card">
+              <div class="iq-hero-emblem" aria-hidden="true">🧠</div>
+              <span class="iq-top-pill">Maktab 49 Intellektual Sinovi</span>
+              <h2>Interaktiv IQ Test — Aql-zakovatingizni sinab ko'ring!</h2>
+              <p class="iq-intro-text">
+                12 ta mantiqiy, matematik va vizual-fazoviy savoldan iborat tezkor IQ testi. Har bir savolni diqqat bilan yeching va yakunda shaxsiy IQ ballingiz, kuchli tomonlaringiz hamda to'liq tahlilni oling!
+              </p>
+
+              <div class="iq-meta-grid">
+                <div class="iq-meta-box">
+                  <strong>12 ta savol</strong>
+                  <span>Mantiq, sonlar, shakl va fikrlash</span>
+                </div>
+                <div class="iq-meta-box">
+                  <strong>10 daqiqa</strong>
+                  <span>Jonli teskari sanoq taymeri</span>
+                </div>
+                <div class="iq-meta-box">
+                  <strong>80 – 145 IQ</strong>
+                  <span>Aniq ball, daraja va javoblar tahlili</span>
+                </div>
+              </div>
+
+              <div id="iq-best-banner" class="iq-best-banner hidden"></div>
+
+              <div class="iq-start-form">
+                <input id="iq-user-name" type="text" maxlength="50" placeholder="Ismingizni kiriting (ixtiyoriy — natija kartasi uchun)..." />
+                <button type="button" id="iq-start-btn" class="btn-iq-launch">
+                  <span>IQ Testni boshlash</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </article>
+
+            <!-- 2) Test jarayoni ekrani -->
+            <article id="iq-quiz-screen" class="card iq-card hidden">
+              <div class="iq-quiz-topbar">
+                <div class="iq-progress-meta">
+                  <span id="iq-q-counter" class="iq-q-counter">Savol 1 / 12</span>
+                  <span id="iq-q-category" class="iq-cat-badge">Mantiq</span>
+                </div>
+                <div class="iq-timer-pill" id="iq-timer-pill">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="iq-timer-text">10:00</span>
+                </div>
+              </div>
+
+              <div class="iq-progress-track">
+                <div id="iq-progress-fill" class="iq-progress-fill" style="width: 8%;"></div>
+              </div>
+
+              <div id="iq-q-visual" class="iq-q-visual hidden"></div>
+              <h3 id="iq-q-text" class="iq-q-text">Savol matni...</h3>
+
+              <div id="iq-options" class="iq-options-grid"></div>
+
+              <div class="iq-quiz-footer">
+                <button type="button" id="iq-prev-btn" class="btn-outline-sm">← Oldingi savol</button>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" id="iq-next-btn" class="btn-primary">Keyingi savol →</button>
+                  <button type="button" id="iq-finish-btn" class="btn-iq-launch hidden">Natijani ko'rish ✓</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- 3) Natija va tahlil ekrani -->
+            <article id="iq-result-screen" class="card iq-card iq-result-card hidden">
+              <div id="iq-confetti" class="iq-confetti" aria-hidden="true"></div>
+              <span class="iq-top-pill" id="iq-result-user-tag">Sizning natijangiz</span>
+
+              <div class="iq-gauge-wrap">
+                <svg class="iq-gauge-svg" viewBox="0 0 180 180">
+                  <defs>
+                    <linearGradient id="iqGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#38bdf8" />
+                      <stop offset="50%" stop-color="#8b5cf6" />
+                      <stop offset="100%" stop-color="#10b981" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="iq-gauge-bg" cx="90" cy="90" r="76" />
+                  <circle id="iq-gauge-progress" class="iq-gauge-progress" cx="90" cy="90" r="76" stroke-dasharray="477.5" stroke-dashoffset="477.5" />
+                </svg>
+                <div class="iq-gauge-center">
+                  <span class="iq-gauge-label">IQ BALL</span>
+                  <strong id="iq-score-num">100</strong>
+                </div>
+              </div>
+
+              <div id="iq-level-badge" class="iq-level-badge">Yuqori intellekt</div>
+              <p id="iq-level-desc" class="iq-level-desc"></p>
+
+              <div id="iq-summary-stats" class="iq-meta-grid"></div>
+              <div id="iq-breakdown" class="iq-breakdown"></div>
+
+              <div class="iq-result-actions">
+                <button type="button" id="iq-retry-btn" class="btn-iq-launch">Qayta ishlash ↻</button>
+                <button type="button" id="iq-toggle-review-btn" class="btn-outline-sm" style="height:44px;">Javoblar tahlilini ko'rish</button>
+                <button type="button" id="iq-copy-result-btn" class="btn-outline-sm" style="height:44px;">Natijani nusxalash</button>
+              </div>
+
+              <div id="iq-review-list" class="iq-review-list hidden"></div>
             </article>
           </div>
         </section>
@@ -1478,6 +1606,6 @@
 
   <div id="global-toast" class="global-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

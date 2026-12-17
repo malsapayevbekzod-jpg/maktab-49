@@ -1405,6 +1405,7 @@
     gallery: "Sinf xonalari va galereya",
     location: "Maktab lokatsiyasi",
     contact: "Murojaatlar va aloqa",
+    iq: "Interaktiv IQ Test",
     ai: "AI Yordamchi — Savol-javob",
     security: "Boshqaruv va xavfsizlik",
   };
@@ -1444,28 +1445,8 @@
     });
   }
 
-  function applyTheme(theme) {
-    const normalized = theme === "dark" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", normalized);
-    localStorage.setItem("maktab49_theme", normalized);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", normalized === "dark" ? "#0b1120" : "#ffffff");
-    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      const isDark = normalized === "dark";
-      btn.querySelector(".icon-moon")?.classList.toggle("hidden", isDark);
-      btn.querySelector(".icon-sun")?.classList.toggle("hidden", !isDark);
-      const label = btn.querySelector(".theme-toggle-label");
-      if (label) label.textContent = isDark ? "Kunduzgi rejim" : "Tungi rejim";
-    });
-  }
-
-  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme") || "light";
-      applyTheme(cur === "dark" ? "light" : "dark");
-    });
-  });
-  applyTheme(localStorage.getItem("maktab49_theme") || "light");
+  // Yagona zamonaviy Cosmic Aurora dizayn (oq/qora rejim almashtirgichi olib tashlangan)
+  document.documentElement.removeAttribute("data-theme");
 
   function esc(str) {
     return String(str ?? "")
@@ -1917,7 +1898,7 @@
     const titleEl = document.getElementById("current-page-title");
     if (titleEl) {
       titleEl.textContent = PAGE_TITLES[pageKey] || "Maktab 49";
-      if (currentScript === "cyrillic") scheduleScriptRefresh();
+      if (currentScript === "reformed") scheduleScriptRefresh();
     }
     document.getElementById("floating-ai-btn")?.classList.toggle("hidden", pageKey === "ai");
     closeMobileSidebar();
@@ -1925,6 +1906,9 @@
     if (pageKey === "ai") {
       initAiWelcomeIfNeeded();
       setTimeout(() => document.getElementById("ai-chat-input")?.focus(), 120);
+    }
+    if (pageKey === "iq") {
+      renderIqBestBanner();
     }
   }
 
@@ -3251,9 +3235,9 @@
       .join("");
   }
 
-  // ==================== 10. JONLI SOAT, RAQAMLAR ANIMATSIYASI, ALIFBO (LOTIN ↔ KIRILL) VA AI YORDAMCHI ====================
+  // ==================== 10. HARAKATLI FON, HOZIRGI ↔ YANGILANGAN ALIFBO, CHATGPT-AI VA IQ TEST ====================
 
-  // ---- 10A. Jonli salomlashish + soat ----
+  // ---- 10A. Jonli salomlashish + Stat animatsiyasi + Interaktiv zarralar kanvasi ----
   function updateLiveGreeting() {
     const el = document.getElementById("live-greeting-pill");
     if (!el) return;
@@ -3263,8 +3247,8 @@
     const hh = String(h).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
     const text = `${greet}! • ${hh}:${mm}`;
-    el.textContent = currentScript === "cyrillic" ? latinToCyrillic(text) : text;
-    origTextMap.set(el.firstChild, text);
+    el.textContent = currentScript === "reformed" ? toReformedUzbek(text) : text;
+    if (el.firstChild) origTextMap.set(el.firstChild, text);
   }
 
   let statsAnimatedOnce = false;
@@ -3276,7 +3260,7 @@
       return;
     }
     const startVal = num > 1500 ? num - 40 : 0;
-    const duration = 700;
+    const duration = 750;
     const startTs = performance.now();
     function step(ts) {
       const p = Math.min(1, (ts - startTs) / duration);
@@ -3288,66 +3272,115 @@
     requestAnimationFrame(step);
   }
 
-  // ---- 10B. O'zbek alifbosi almashtirgichi: Yangi (Lotin) ↔ Avvalgi (Kirill) ----
-  const SCRIPT_STORAGE_KEY = "maktab49_script_v1";
-  let currentScript = "latin";
+  function initParticlesCanvas() {
+    const canvas = document.getElementById("bg-particles");
+    if (!canvas || !canvas.getContext) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = canvas.getContext("2d");
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    const colors = ["rgba(56,189,248,", "rgba(139,92,246,", "rgba(52,211,153,", "rgba(244,114,182,"];
+    const count = Math.min(54, Math.max(24, Math.floor((w * h) / 28000)));
+    const pts = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.55,
+      vy: (Math.random() - 0.5) * 0.55,
+      r: 1.5 + Math.random() * 2.1,
+      c: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    const mouse = { x: -9999, y: -9999 };
+    window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+    window.addEventListener("mouseleave", () => { mouse.x = -9999; mouse.y = -9999; });
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    function draw() {
+      if (document.hidden) {
+        requestAnimationFrame(draw);
+        return;
+      }
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.c + "0.75)";
+        ctx.fill();
+
+        for (let j = i + 1; j < pts.length; j++) {
+          const q = pts[j];
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 135) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(129,140,248,${(1 - dist / 135) * 0.22})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+        const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+        if (md < 165) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(56,189,248,${(1 - md / 165) * 0.36})`;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---- 10B. O'zbek alifbosi: Hozirgi (O', G', Sh, Ch) ↔ Yangilangan (Ō, Ḡ, Ş, Ç) ----
+  const SCRIPT_STORAGE_KEY = "maktab49_script_v2";
+  let currentScript = "current";
   const origTextMap = new WeakMap();
   const origAttrMap = new WeakMap();
   let isApplyingScript = false;
   let scriptRefreshTimer = null;
 
-  const PROTECTED_TOKENS_RE = /(https?:\/\/\S+|@[A-Za-z0-9._-]+|\b(?:AI|Instagram|GitHub|Google|Yandex|Maps|GPS|PBKDF2-SHA256|PBKDF2|SHA256|HttpOnly|CSRF|MP4|WEBM|JPG|PNG|WEBP|IELTS|Reels|Token|Cloud|IT|OFY|MFY|Admin|Brute-Force|Maktab49![A-Za-z0-9]+|ghp_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)\b)/g;
+  const PROTECTED_TOKENS_RE = /(https?:\/\/\S+|@[A-Za-z0-9._-]+|\b(?:AI|IQ|ChatGPT|Instagram|GitHub|Google|Yandex|Maps|GPS|PBKDF2-SHA256|PBKDF2|SHA256|HttpOnly|CSRF|MP4|WEBM|JPG|PNG|WEBP|IELTS|Reels|Token|Cloud|IT|OFY|MFY|Admin|Present|Past|Future|Simple|Continuous|Python|HTML|CSS|JavaScript|Maktab49![A-Za-z0-9]+|ghp_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)\b)/g;
 
-  function translitLatinSegment(seg) {
-    if (!/[A-Za-z]/.test(seg)) return seg;
+  function toReformedSegment(seg) {
+    if (!seg) return seg;
     let s = seg;
-    // Turli apostrof belgilarini yagona ko'rinishga keltirish
-    s = s.replace(/[ʻ’‘`´]/g, "'");
-
-    // 1) O', G' harflari (katta va kichik)
-    s = s.replace(/O'/g, "Ў").replace(/o'/g, "ў");
-    s = s.replace(/G'/g, "Ғ").replace(/g'/g, "ғ");
-
-    // 2) Ikki harfli tovushlar (Sh, Ch, Yo, Yu, Ya, Ye, Ts)
-    s = s.replace(/SH/g, "Ш").replace(/Sh/g, "Ш").replace(/sh/g, "ш");
-    s = s.replace(/CH/g, "Ч").replace(/Ch/g, "Ч").replace(/ch/g, "ч");
-    s = s.replace(/YO/g, "Ё").replace(/Yo/g, "Ё").replace(/yo/g, "ё");
-    s = s.replace(/YU/g, "Ю").replace(/Yu/g, "Ю").replace(/yu/g, "ю");
-    s = s.replace(/YA/g, "Я").replace(/Ya/g, "Я").replace(/ya/g, "я");
-    s = s.replace(/TS/g, "Ц").replace(/Ts/g, "Ц").replace(/ts/g, "ц");
-    s = s.replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ])YE/g, "$1Е").replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ])Ye/g, "$1Е").replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ])ye/g, "$1е");
-
-    // 3) So'z boshidagi E -> Э
-    s = s.replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ'])E/g, "$1Э").replace(/(^|[^A-Za-zА-Яа-яЎўҚқҒғҲҳ'])e/g, "$1э");
-
-    // 4) So'z ichidagi tutuq belgisi (') -> ъ (masalan: ta'lim -> таълим, e'lon -> эълон)
-    s = s.replace(/([A-Za-zА-Яа-яЎўҚқҒғҲҳ])'([A-Za-z])/g, "$1ъ$2");
-
-    // 5) Yakka harflar xaritasi
-    const map = {
-      A: "А", a: "а", B: "Б", b: "б", D: "Д", d: "д", E: "Е", e: "е",
-      F: "Ф", f: "ф", G: "Г", g: "г", H: "Ҳ", h: "ҳ", I: "И", i: "и",
-      J: "Ж", j: "ж", K: "К", k: "к", L: "Л", l: "л", M: "М", m: "м",
-      N: "Н", n: "н", O: "О", o: "о", P: "П", p: "п", Q: "Қ", q: "қ",
-      R: "Р", r: "р", S: "С", s: "с", T: "Т", t: "т", U: "У", u: "у",
-      V: "В", v: "в", X: "Х", x: "х", Y: "Й", y: "й", Z: "З", z: "з",
-      C: "С", c: "с", W: "В", w: "в",
-    };
-    let out = "";
-    for (let i = 0; i < s.length; i++) {
-      const ch = s[i];
-      out += map[ch] !== undefined ? map[ch] : ch;
-    }
-    return out;
+    // O' / o' -> Ō / ō, G' / g' -> Ḡ / ḡ
+    s = s.replace(/O['ʻ’‘`´]/g, "Ō").replace(/o['ʻ’‘`´]/g, "ō");
+    s = s.replace(/G['ʻ’‘`´]/g, "Ḡ").replace(/g['ʻ’‘`´]/g, "ḡ");
+    // Sh / sh -> Ş / ş, Ch / ch -> Ç / ç
+    s = s.replace(/SH/g, "Ş").replace(/Sh/g, "Ş").replace(/sh/g, "ş");
+    s = s.replace(/CH/g, "Ç").replace(/Ch/g, "Ç").replace(/ch/g, "ç");
+    return s;
   }
 
-  function latinToCyrillic(text) {
+  function toReformedUzbek(text) {
     if (!text || typeof text !== "string") return text;
-    return text.split(PROTECTED_TOKENS_RE).map((part, idx) => (idx % 2 === 1 ? part : translitLatinSegment(part))).join("");
+    return text.split(PROTECTED_TOKENS_RE).map((part, idx) => (idx % 2 === 1 ? part : toReformedSegment(part))).join("");
   }
 
-  function cyrillicToLatin(text) {
-    if (!text || typeof text !== "string") return text;
+  function normalizeReformedToCurrent(text) {
+    return String(text || "")
+      .replace(/Ō/g, "O'").replace(/ō/g, "o'")
+      .replace(/Õ/g, "O'").replace(/õ/g, "o'")
+      .replace(/Ḡ/g, "G'").replace(/ḡ/g, "g'")
+      .replace(/Ş/g, "Sh").replace(/ş/g, "sh")
+      .replace(/Ç/g, "Ch").replace(/ç/g, "ch");
+  }
+
+  function cyrillicToLatinForSearch(text) {
     const map = {
       А: "A", а: "a", Б: "B", б: "b", В: "V", в: "v", Г: "G", г: "g",
       Д: "D", д: "d", Е: "E", е: "e", Ё: "Yo", ё: "yo", Ж: "J", ж: "j",
@@ -3360,18 +3393,14 @@
       Ў: "O'", ў: "o'", Қ: "Q", қ: "q", Ғ: "G'", ғ: "g'", Ҳ: "H", ҳ: "h",
     };
     let out = "";
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      out += map[ch] !== undefined ? map[ch] : ch;
-    }
+    for (let i = 0; i < text.length; i++) out += map[text[i]] !== undefined ? map[text[i]] : text[i];
     return out;
   }
 
   function isSkippedNode(node) {
     const el = node.nodeType === 1 ? node : node.parentElement;
     if (!el) return true;
-    if (el.closest("[data-no-translit], script, style, code, pre, svg")) return true;
-    return false;
+    return Boolean(el.closest("[data-no-translit], script, style, code, pre, svg"));
   }
 
   function applyScriptToSubtree(root, mode) {
@@ -3383,14 +3412,10 @@
       while ((node = walker.nextNode())) {
         if (!node.nodeValue || !node.nodeValue.trim()) continue;
         if (isSkippedNode(node)) continue;
-        if (!origTextMap.has(node)) {
-          origTextMap.set(node, node.nodeValue);
-        }
+        if (!origTextMap.has(node)) origTextMap.set(node, node.nodeValue);
         const orig = origTextMap.get(node);
-        const targetVal = mode === "cyrillic" ? latinToCyrillic(orig) : orig;
-        if (node.nodeValue !== targetVal) {
-          node.nodeValue = targetVal;
-        }
+        const targetVal = mode === "reformed" ? toReformedUzbek(orig) : orig;
+        if (node.nodeValue !== targetVal) node.nodeValue = targetVal;
       }
 
       if (root.querySelectorAll) {
@@ -3399,18 +3424,15 @@
           if (el.tagName === "INPUT" && el.type === "password") return;
           let saved = origAttrMap.get(el);
           if (!saved) {
-            saved = {
-              placeholder: el.getAttribute("placeholder"),
-              title: el.getAttribute("title"),
-            };
+            saved = { placeholder: el.getAttribute("placeholder"), title: el.getAttribute("title") };
             origAttrMap.set(el, saved);
           }
           if (saved.placeholder) {
-            const val = mode === "cyrillic" ? latinToCyrillic(saved.placeholder) : saved.placeholder;
+            const val = mode === "reformed" ? toReformedUzbek(saved.placeholder) : saved.placeholder;
             if (el.getAttribute("placeholder") !== val) el.setAttribute("placeholder", val);
           }
           if (saved.title) {
-            const val = mode === "cyrillic" ? latinToCyrillic(saved.title) : saved.title;
+            const val = mode === "reformed" ? toReformedUzbek(saved.title) : saved.title;
             if (el.getAttribute("title") !== val) el.setAttribute("title", val);
           }
         });
@@ -3421,71 +3443,195 @@
   }
 
   function setScript(mode) {
-    currentScript = mode === "cyrillic" ? "cyrillic" : "latin";
+    currentScript = mode === "reformed" ? "reformed" : "current";
     try { localStorage.setItem(SCRIPT_STORAGE_KEY, currentScript); } catch { /* ignore */ }
     document.querySelectorAll("[data-set-script]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.setScript === currentScript);
     });
     applyScriptToSubtree(document.body, currentScript);
-    document.title = currentScript === "cyrillic"
-      ? "Мактаб 49 — Таълим Платформаси | Элликқалъа, Сорибий ОФЙ"
+    document.title = currentScript === "reformed"
+      ? "Maktab 49 — Ta'lim Platformasi | Ellikqal'a, Soribiy OFY (Yangilangan alifbo)"
       : "Maktab 49 — Ta'lim Platformasi | Ellikqal'a, Soribiy OFY";
   }
 
   function scheduleScriptRefresh() {
-    if (currentScript !== "cyrillic") return;
+    if (currentScript !== "reformed") return;
     clearTimeout(scriptRefreshTimer);
-    scriptRefreshTimer = setTimeout(() => applyScriptToSubtree(document.body, "cyrillic"), 30);
+    scriptRefreshTimer = setTimeout(() => applyScriptToSubtree(document.body, "reformed"), 30);
   }
 
   document.querySelectorAll("[data-set-script]").forEach((btn) => {
     btn.addEventListener("click", () => {
       setScript(btn.dataset.setScript);
       showToast(
-        currentScript === "cyrillic"
-          ? "Аввалги алифбога (Кирилл) ўтказилди ✓"
-          : "Yangi alifboga (Lotin) o'tkazildi ✓",
+        currentScript === "reformed"
+          ? "Yangilangan alifboga (Ō, Ḡ, Ş, Ç) ōtkazildi ✓"
+          : "Hozirgi alifboga (O', G', Sh, Ch) o'tkazildi ✓",
         "success"
       );
     });
   });
 
-  // Dinamik yuklanadigan bo'limlar ham avtomatik tanlangan alifboda ko'rinishi uchun MutationObserver
   const scriptObserver = new MutationObserver(() => {
-    if (isApplyingScript || currentScript !== "cyrillic") return;
+    if (isApplyingScript || currentScript !== "reformed") return;
     scheduleScriptRefresh();
   });
   scriptObserver.observe(document.body, { childList: true, subtree: true });
 
-  // ---- 10C. MAKTAB 49 AI YORDAMCHI (JONLI MA'LUMOTLARGA ASOSLANGAN) ----
+  // ---- 10C. CHATGPT USLUBIDAGI AQLLI MAKTAB 49 AI YORDAMCHI ----
   const aiMessagesEl = document.getElementById("ai-chat-messages");
   const aiForm = document.getElementById("ai-chat-form");
   const aiInput = document.getElementById("ai-chat-input");
   let aiInitialized = false;
 
   function normalizeForSearch(str) {
-    return cyrillicToLatin(String(str || ""))
+    return cyrillicToLatinForSearch(normalizeReformedToCurrent(str))
       .toLowerCase()
       .replace(/[ʻ’‘`´']/g, "'")
-      .replace(/[^a-z0-9'\s-]/g, " ")
+      .replace(/[^a-z0-9'\s+\-*/^().,%?°]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
   }
 
-  function appendAiMessage(role, text, actions = []) {
+  // Xavfsiz matematik ifoda hisoblagich (eval() siz — 100% xavfsiz!)
+  function evalMathSafe(exprRaw) {
+    const expr = exprRaw.replace(/×/g, "*").replace(/÷/g, "/").replace(/,/g, ".").replace(/\s+/g, "");
+    const tokens = [];
+    let i = 0;
+    while (i < expr.length) {
+      const ch = expr[i];
+      if (/[0-9.]/.test(ch)) {
+        let num = "";
+        while (i < expr.length && /[0-9.]/.test(expr[i])) num += expr[i++];
+        const val = parseFloat(num);
+        if (Number.isNaN(val)) return null;
+        tokens.push({ t: "n", v: val });
+      } else if ("+-*/^()".includes(ch)) {
+        tokens.push({ t: "op", v: ch });
+        i++;
+      } else {
+        return null;
+      }
+    }
+    if (!tokens.length) return null;
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const next = () => tokens[pos++];
+
+    function parseExpr() {
+      let left = parseTerm();
+      while (peek() && peek().t === "op" && (peek().v === "+" || peek().v === "-")) {
+        const op = next().v;
+        const right = parseTerm();
+        left = op === "+" ? left + right : left - right;
+      }
+      return left;
+    }
+    function parseTerm() {
+      let left = parsePow();
+      while (peek() && peek().t === "op" && (peek().v === "*" || peek().v === "/")) {
+        const op = next().v;
+        const right = parsePow();
+        if (op === "/" && right === 0) throw new Error("ZERO_DIV");
+        left = op === "*" ? left * right : left / right;
+      }
+      return left;
+    }
+    function parsePow() {
+      let base = parseUnary();
+      if (peek() && peek().t === "op" && peek().v === "^") {
+        next();
+        const exp = parsePow();
+        base = Math.pow(base, exp);
+      }
+      return base;
+    }
+    function parseUnary() {
+      if (peek() && peek().t === "op" && (peek().v === "+" || peek().v === "-")) {
+        const op = next().v;
+        return op === "-" ? -parseUnary() : parseUnary();
+      }
+      if (peek() && peek().t === "op" && peek().v === "(") {
+        next();
+        const val = parseExpr();
+        if (!peek() || peek().v !== ")") return NaN;
+        next();
+        return val;
+      }
+      if (peek() && peek().t === "n") return next().v;
+      return NaN;
+    }
+
+    const res = parseExpr();
+    if (pos !== tokens.length || !Number.isFinite(res)) return null;
+    return Math.round(res * 1e8) / 1e8;
+  }
+
+  function trySolveMath(raw) {
+    const clean = String(raw || "").trim();
+    // 1) Kvadrat ildiz: sqrt(144) yoki ildiz 144
+    const sqMatch = clean.match(/(?:sqrt|ildiz|√)\s*\(?\s*(\d+(?:[.,]\d+)?)\s*\)?/i);
+    if (sqMatch) {
+      const n = parseFloat(sqMatch[1].replace(",", "."));
+      if (n >= 0) {
+        const r = Math.round(Math.sqrt(n) * 1e6) / 1e6;
+        return `**Matematik hisoblash (Kvadrat ildiz):**\n\n\`√${n} = ${r}\`\n\nTekshirish: \`${r} × ${r} = ${Math.round(r * r * 1e6) / 1e6}\``;
+      }
+    }
+    // 2) Foiz hisoblash: "400 ning 15%" yoki "15% of 400"
+    const pctUz = clean.match(/(\d+(?:[.,]\d+)?)\s*(?:ning|dan)?\s*(\d+(?:[.,]\d+)?)\s*(?:%|foiz)/i);
+    if (pctUz) {
+      const base = parseFloat(pctUz[1].replace(",", "."));
+      const pct = parseFloat(pctUz[2].replace(",", "."));
+      const ans = Math.round(((base * pct) / 100) * 1e6) / 1e6;
+      return `**Foiz hisoblash:**\n\n• Formula: \`(${base} × ${pct}) ÷ 100\`\n• Natija: **${ans}**\n\nDemak, ${base} sonining ${pct}% qismi **${ans}** ga teng.`;
+    }
+    // 3) Kvadrat tenglama: ax^2 + bx + c = 0
+    const quad = clean.replace(/\s+/g, "").match(/^([+-]?\d*)x\^2([+-]\d+)x([+-]\d+)=0$/i);
+    if (quad) {
+      const a = quad[1] === "" || quad[1] === "+" ? 1 : quad[1] === "-" ? -1 : parseFloat(quad[1]);
+      const b = parseFloat(quad[2]);
+      const c = parseFloat(quad[3]);
+      const D = b * b - 4 * a * c;
+      if (D < 0) return `**Kvadrat tenglama yechimi:**\n\n\`${clean}\`\n• \`a = ${a}, b = ${b}, c = ${c}\`\n• Diskriminant: \`D = b² - 4ac = ${D}\`\n\n\`D < 0\` bo'lgani uchun haqiqiy ildizlari mavjud emas.`;
+      const x1 = Math.round(((-b + Math.sqrt(D)) / (2 * a)) * 1e5) / 1e5;
+      const x2 = Math.round(((-b - Math.sqrt(D)) / (2 * a)) * 1e5) / 1e5;
+      return `**Kvadrat tenglama yechimi:**\n\n\`${clean}\`\n1. Koeffitsiyentlar: \`a = ${a}, b = ${b}, c = ${c}\`\n2. Diskriminant: \`D = (${b})² - 4·(${a})·(${c}) = ${D}\`\n3. Ildizlar:\n   • \`x₁ = ${x1}\`\n   • \`x₂ = ${x2}\``;
+    }
+    // 4) Oddiy arifmetik ifoda (masalan: "25 * 48 + 120 nechchi?")
+    const exprMatch = clean.match(/(\(?-?\d+(?:[.,]\d+)?(?:\s*[+\-*/×÷^]\s*\(?-?\d+(?:[.,]\d+)?\)?)+)/);
+    if (exprMatch && /[+\-*/×÷^]/.test(exprMatch[1])) {
+      try {
+        const val = evalMathSafe(exprMatch[1]);
+        if (val !== null) {
+          return `**Aniq hisob-kitob natijasi:**\n\n• Misol: \`${exprMatch[1].trim()}\`\n• Javob: **${val}**\n\nYana boshqa misol yoki tenglama yuborsangiz, darhol hisoblab beraman!`;
+        }
+      } catch (e) {
+        if (e.message === "ZERO_DIV") return "Matematikada **0 ga bo'lish mumkin emas** (`n ÷ 0` aniqlanmagan).";
+      }
+    }
+    return null;
+  }
+
+  function formatAiRichHtml(text) {
+    let html = esc(text);
+    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+    return html;
+  }
+
+  function appendAiMessage(role, text, actions = [], animateStream = false) {
     if (!aiMessagesEl) return;
     const nowStr = new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
     const wrap = document.createElement("div");
     wrap.className = `ai-msg ${role === "user" ? "is-user" : "is-bot"}`;
+    const displayText = currentScript === "reformed" ? toReformedUzbek(text) : text;
 
-    const displayText = currentScript === "cyrillic" ? latinToCyrillic(text) : text;
     const actionsHtml = actions.length
       ? `<div class="ai-msg-actions">${actions
           .map((a) => {
-            const label = currentScript === "cyrillic" ? latinToCyrillic(a.label) : a.label;
-            if (a.href) {
-              return `<a class="ai-action-btn" href="${esc(a.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
-            }
+            const label = currentScript === "reformed" ? toReformedUzbek(a.label) : a.label;
+            if (a.href) return `<a class="ai-action-btn" href="${esc(a.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
             return `<button type="button" class="ai-action-btn" data-ai-goto="${esc(a.page || "home")}" ${a.tab ? `data-ai-tab="${esc(a.tab)}"` : ""}>${esc(label)}</button>`;
           })
           .join("")}</div>`
@@ -3494,20 +3640,63 @@
     wrap.innerHTML = `
       <div class="ai-msg-avatar">${role === "user" ? "Siz" : "AI"}</div>
       <div class="ai-msg-bubble">
-        <div>${esc(displayText)}</div>
-        ${actionsHtml}
-        <div class="ai-msg-time">${nowStr}</div>
+        <div class="ai-rich-text"></div>
+        <div class="ai-actions-slot"></div>
+        <div class="ai-msg-meta-bar">
+          <div class="ai-msg-time">${nowStr}</div>
+          ${role === "bot" ? `<button type="button" class="ai-copy-btn">Nusxalash</button>` : ""}
+        </div>
       </div>`;
 
-    wrap.querySelectorAll("[data-ai-goto]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        switchPage(btn.dataset.aiGoto);
-        if (btn.dataset.aiTab) switchNewsTab(btn.dataset.aiTab);
-      });
+    const richEl = wrap.querySelector(".ai-rich-text");
+    const actSlot = wrap.querySelector(".ai-actions-slot");
+    const copyBtn = wrap.querySelector(".ai-copy-btn");
+
+    copyBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(displayText.replace(/\*\*/g, "").replace(/`/g, ""));
+        copyBtn.textContent = "Nusxalandi ✓";
+        setTimeout(() => (copyBtn.textContent = "Nusxalash"), 1600);
+      } catch { /* ignore */ }
     });
 
+    function mountActions() {
+      if (!actionsHtml) return;
+      actSlot.innerHTML = actionsHtml;
+      actSlot.querySelectorAll("[data-ai-goto]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchPage(btn.dataset.aiGoto);
+          if (btn.dataset.aiTab) switchNewsTab(btn.dataset.aiTab);
+        });
+      });
+    }
+
     aiMessagesEl.appendChild(wrap);
-    aiMessagesEl.scrollTop = aiMessagesEl.scrollHeight;
+
+    if (animateStream && role === "bot") {
+      const words = displayText.split(/(\s+)/);
+      let idx = 0;
+      let built = "";
+      function tick() {
+        const chunk = words.slice(idx, idx + 3).join("");
+        built += chunk;
+        idx += 3;
+        if (idx < words.length) {
+          richEl.innerHTML = formatAiRichHtml(built) + `<span class="ai-stream-cursor"></span>`;
+          aiMessagesEl.scrollTop = aiMessagesEl.scrollHeight;
+          setTimeout(tick, 22);
+        } else {
+          richEl.innerHTML = formatAiRichHtml(displayText);
+          mountActions();
+          aiMessagesEl.scrollTop = aiMessagesEl.scrollHeight;
+        }
+      }
+      tick();
+    } else {
+      richEl.innerHTML = formatAiRichHtml(displayText);
+      mountActions();
+      aiMessagesEl.scrollTop = aiMessagesEl.scrollHeight;
+    }
   }
 
   function initAiWelcomeIfNeeded() {
@@ -3515,16 +3704,20 @@
     aiInitialized = true;
     appendAiMessage(
       "bot",
-      "Assalomu alaykum! Men Maktab 49 AI Yordamchisiman.\n\nSaytdagi bo'limlarni tushunishda, to'garaklar jadvali, rahbariyat, 43 nafar o'qituvchilar, maktab manzili, telefon raqamlari, Instagram videolari yoki murojaat yuborish bo'yicha istalgan savolingizni yozishingiz mumkin!\n\nYuqoridagi tayyor savollardan birini bosing yoki o'zingiz yozing.",
+      "Assalomu alaykum! Men **Maktab 49 AI Yordamchisi**man.\n\nMengа **ChatGPT** kabi istalgan savolingizni berishingiz mumkin:\n• **Sayt va 49-maktab:** to'garaklar, rahbariyat, 43 nafar ustoz, yangiliklar, Instagram, manzil va telefonlar\n• **Matematika misollari:** har qanday hisob-kitob, foiz, ildiz va kvadrat tenglamalarni yechib beraman (`25 * 48 + 120` yoki `x^2 - 5x + 6 = 0`)\n• **Maktab fanlari:** Algebra, Fizika, Ingliz tili, Informatika, Tarix, Biologiya, Kimyo\n• **IQ Test va o'qish bo'yicha maslahatlar**",
       [
-        { label: "Yangiliklar →", page: "news" },
+        { label: "🧠 IQ Testni ishlash →", page: "iq" },
         { label: "To'garaklar →", page: "clubs" },
-        { label: "O'qituvchilar →", page: "teachers" },
-      ]
+        { label: "Yangiliklar →", page: "news" },
+      ],
+      false
     );
   }
 
   function buildAiAnswer(rawQuestion) {
+    const mathAns = trySolveMath(rawQuestion);
+    if (mathAns) return { text: mathAns, actions: [{ label: "Algebra to'garagi →", page: "clubs" }] };
+
     const q = normalizeForSearch(rawQuestion);
     const s = state.school || {};
     const clubs = state.clubs || [];
@@ -3537,52 +3730,133 @@
     const p1 = s.phone_1 || "+998 88 654 30 06";
     const p2 = s.phone_2 || "+998 77 312 84 85";
 
-    // 1. Alifbo (Lotin / Kirill) haqida
-    if (/(alifbo|lotin|kiril|kirill|yozuv|shrift)/.test(q)) {
+    // 1. IQ Test haqida
+    if (/(iq|aykyu|intellekt|zakovat|test ishla)/.test(q)) {
       return {
-        text: "Saytning yuqori o'ng burchagida «Lotin | Кирилл» tugmasi joylashgan.\n\n• «Lotin» — yangi o'zbek alifbosiga o'tkazadi.\n• «Кирилл» — avvalgi (kirill) alifboga bir zumda o'tkazadi.\n\nTanlovingiz brauzerda saqlanib qoladi!",
-        actions: [{ label: "Bosh sahifaga qaytish", page: "home" }],
+        text: "**Maktab 49 Interaktiv IQ Testi:**\n\nYuqori menyuda **«IQ Test»** bo'limi mavjud! Unda:\n• **12 ta** mantiqiy, matematik va vizual-fazoviy savol\n• **10 daqiqalik** jonli taymer\n• Yakunda **80–145** oralig'ida shaxsiy IQ ballingiz, kuchli tomonlar tahlili va har bir savolning to'g'ri izohi ko'rsatiladi!",
+        actions: [{ label: "🧠 IQ Testni boshlash →", page: "iq" }],
       };
     }
 
-    // 2. Tungi rejim / Dizayn haqida
-    if (/(tungi|qora|kunduz|rang|dizayn|tema|rejim)/.test(q)) {
+    // 2. Yangilangan / Hozirgi alifbo haqida
+    if (/(alifbo|yangilangan|hozirgi alifbo|yozuv|harf|shrift)/.test(q)) {
       return {
-        text: "Yuqori o'ng burchakdagi «Tungi rejim» (oy/quyosh belgisi) tugmasini bosib, saytni istalgan paytda yorug' yoki tungi ko'rinishga o'zgartirishingiz mumkin.",
+        text: "**Alifbo almashtirish (Hozirgi ↔ Yangilangan):**\n\nYuqori o'ng burchakda **«Hozirgi | Yangilangan»** tugmasi bor:\n• **Hozirgi:** `O'`, `G'`, `Sh`, `Ch` (masalan: *O'qituvchilar, Bosh sahifa*)\n• **Yangilangan:** `Ō`, `Ḡ`, `Ş`, `Ç` (masalan: *Ōqituvçilar, Boş sahifa*)\n\nBir bosishda butun sayt matni tanlangan alifboga o'tadi va eslab qolinadi!",
         actions: [{ label: "Bosh sahifa →", page: "home" }],
       };
     }
 
-    // 3. To'garaklar (Algebra, Ingliz tili, Fizika va boshqalar)
-    if (/(togarak|to'garak|algebra|matemat|ingliz|english|fizik|krujok|qoshimcha|qo'shimcha|dars)/.test(q)) {
-      const specific = clubs.filter((c) => {
-        const subj = normalizeForSearch(c.subject);
-        const teach = normalizeForSearch(c.teacher_name);
-        return q.includes(subj) || (subj.includes("ingliz") && q.includes("ingliz")) || (teach.split(" ")[0] && q.includes(teach.split(" ")[0]));
-      });
+    // 3. To'garaklar (Maktab 49)
+    if (/(togarak|to'garak|krujok|qoshimcha|qo'shimcha|dars jadval|qachon o'til|qachon otil)/.test(q) || (/(algebra|ingliz|fizika)/.test(q) && /(qachon|kim|soat|kun|sinf|ustoz)/.test(q))) {
+      const specific = clubs.filter((c) => q.includes(normalizeForSearch(c.subject).split(" ")[0]));
       const list = specific.length ? specific : clubs;
-      const lines = list.map(
-        (c, i) => `${i + 1}. ${c.subject} to'garagi:\n   • O'qituvchi: ${c.teacher_name}\n   • Kunlari: ${c.days}\n   • Vaqti: ${c.time_range}\n   • Sinflar: ${c.grades}`
-      );
+      const lines = list.map((c, i) => `**${i + 1}. ${c.subject} to'garagi**\n   • O'qituvchi: ${c.teacher_name}\n   • Kunlari: ${c.days}\n   • Vaqti: \`${c.time_range}\`\n   • Sinflar: ${c.grades}`);
       return {
-        text: `49-sonli maktabda faoliyat yuritayotgan fan to'garaklari (${list.length} ta):\n\n${lines.join("\n\n")}`,
-        actions: [{ label: "To'garaklar bo'limini ochish →", page: "clubs" }],
+        text: `**49-sonli maktab fan to'garaklari (${list.length} ta):**\n\n${lines.join("\n\n")}`,
+        actions: [{ label: "To'garaklar bo'limi →", page: "clubs" }],
       };
     }
 
-    // 4. Rahbariyat / Direktor / Admin
-    if (/(direktor|rahbar|orinbosar|o'rinbosar|boshqar|admin|bekzod|elyor|muzaffar|gayrat|g'ayrat|ikram)/.test(q)) {
-      const lines = leadership.map((l) => `• ${l.position}: ${l.full_name}${l.phone ? ` (${l.phone})` : ""}`);
+    // 4. Maktab fanlari: Algebra & Matematika bilimlari
+    if (/(kvadrat tenglama|diskriminant|pifagor|geometriya|uchburchak|aylana|sinus|kosinus|logarifm|algebra formula)/.test(q)) {
+      if (/pifagor/.test(q)) {
+        return {
+          text: "**Pifagor teoremasi:**\n\nTo'g'ri burchakli uchburchakda gipotenuza kvadrati katetlar kvadratlari yig'indisiga teng:\n• Formula: `a² + b² = c²`\n• Masalan: agar `a = 3`, `b = 4` bo'lsa, `c = √(9 + 16) = √25 = 5`.",
+          actions: [{ label: "Algebra to'garagi →", page: "clubs" }],
+        };
+      }
+      if (/aylana|doira/.test(q)) {
+        return {
+          text: "**Aylana va doira formulalari:**\n\n• Aylana uzunligi: `L = 2 · π · r` (`π ≈ 3.14`)\n• Doira yuzi: `S = π · r²`\n• Diametr: `d = 2 · r`",
+          actions: [{ label: "Algebra to'garagi →", page: "clubs" }],
+        };
+      }
       return {
-        text: `49-sonli maktab rahbariyati va ma'muriy tarkibi:\n\n${lines.join("\n")}\n\nEslatma: «Rahbariyat kirishi» tugmasi faqat Maktab direktori va Tizim administratori uchun. Oddiy mehmonlar saytning barcha bo'limlarini parolsiz erkin ko'rishi mumkin!`,
+        text: "**Kvadrat tenglama va diskriminant formulasi:**\n\nUmumiy ko'rinishi: `ax² + bx + c = 0` (`a ≠ 0`)\n1. Diskriminant: `D = b² - 4ac`\n2. Agar `D > 0` bo'lsa, 2 ta ildiz: `x₁,₂ = (-b ± √D) / (2a)`\n3. Agar `D = 0` bo'lsa, 1 ta ildiz: `x = -b / (2a)`\n4. Agar `D < 0` bo'lsa, haqiqiy ildiz yo'q.\n\n*Maslahat:* Menga `x^2 - 5x + 6 = 0` kabi aniq tenglama yozsangiz, darhol yechib beraman!",
+        actions: [{ label: "Algebra to'garagi →", page: "clubs" }],
+      };
+    }
+
+    // 5. Fizika bilimlari
+    if (/(nyuton|om qonun|fizika|tezlik|energiya|tortishish|kuch|tok kuchi|elektr)/.test(q)) {
+      if (/om|elektr|tok/.test(q)) {
+        return {
+          text: "**Om qonuni (Zanjirning bir qismi uchun):**\n\n• Formula: `I = U / R`\n• `I` — tok kuchi (Amper, A)\n• `U` — kuchlanish (Volt, V)\n• `R` — qarshilik (Om, Ω)\n\nShuningdek: `U = I · R` va `R = U / I`.",
+          actions: [{ label: "Fizika to'garagi →", page: "clubs" }],
+        };
+      }
+      if (/tezlik|masofa|vaqt/.test(q)) {
+        return {
+          text: "**Tekis harakatda tezlik, masofa va vaqt:**\n\n• Masofa: `S = v · t`\n• Tezlik: `v = S / t`\n• Vaqt: `t = S / v`\n• Kinetik energiya: `Ek = (m · v²) / 2`",
+          actions: [{ label: "Fizika to'garagi →", page: "clubs" }],
+        };
+      }
+      return {
+        text: "**Nyutonning 3 ta asosiy qonuni:**\n\n1. **1-qonun (Inersiya):** Jismga tashqi kuch ta'sir qilmasa, u tinch holatini yoki to'g'ri chiziqli tekis harakatini saqlaydi.\n2. **2-qonun:** Jismning tezlanishi unga ta'sir etuvchi kuchga to'g'ri, massasiga teskari proporsional: `F = m · a`.\n3. **3-qonun:** Har qanday ta'sirga teng va qarama-qarshi yo'nalgan aks ta'sir mavjud: `F₁ = -F₂`.",
+        actions: [{ label: "Fizika to'garagi →", page: "clubs" }],
+      };
+    }
+
+    // 6. Ingliz tili bilimlari
+    if (/(ingliz|english|present|past|future|zamon|grammar|ielts|so'z|tarjima)/.test(q)) {
+      return {
+        text: "**Ingliz tilida eng muhim 3 ta zamon (Tenses):**\n\n1. **Present Simple** (doimiy harakat): `I / You / We / They + V1`, `He / She / It + V1 + s/es`\n   *Misol:* `She studies at School 49.`\n2. **Past Simple** (o'tgan zamon): `Subject + V2 (yoki V-ed)`\n   *Misol:* `We visited the library yesterday.`\n3. **Future Simple** (kelasi zamon): `Subject + will + V1`\n   *Misol:* `I will get a high IELTS score.`\n\nChuqurroq o'rganish uchun **Jumanazarova Dinara**ning Ingliz tili to'garagiga qatnashing (Seshanba, Payshanba, 15:00–17:00)!",
+        actions: [{ label: "Ingliz tili to'garagi →", page: "clubs" }],
+      };
+    }
+
+    // 7. Informatika & Dasturlash
+    if (/(python|html|css|javascript|dastur|kod|algoritm|kompyuter|sun'iy intellekt|kiber)/.test(q)) {
+      return {
+        text: "**Informatika va Dasturlash asoslari:**\n\n• **HTML** — veb-sahifaning tuzilishi (skeleti)\n• **CSS** — sahifaning dizayni, ranglari va animatsiyasi\n• **JavaScript** — sahifani interaktiv va jonli qiluvchi til\n• **Python** — sun'iy intellekt, tahlil va backend dasturlash uchun eng qulay zamonaviy til\n\n*Misol (Python):* `print("Salom, Maktab 49!")`",
+        actions: [{ label: "🧠 IQ Test →", page: "iq" }],
+      };
+    }
+
+    // 8. Tarix / Geografiya / Biologiya / Kimyo
+    if (/(ellikqal|qoraqalpog|o'zbekiston|amir temur|xorazmiy|ibn sino|fotosintez|kimyo|mendeleyev|suv formula|h2o|dnk)/.test(q)) {
+      if (/fotosintez|biologiya|dnk/.test(q)) {
+        return {
+          text: "**Fotosintez jarayoni (Biologiya):**\n\nO'simliklar quyosh nuri ta'sirida karbonat angidrid (`CO₂`) va suv (`H₂O`) dan organik modda (glyukoza) hamda kislorod (`O₂`) hosil qiladi:\n`6CO₂ + 6H₂O + nur → C₆H₁₂O₆ + 6O₂`",
+          actions: [],
+        };
+      }
+      if (/kimyo|mendeleyev|suv|h2o/.test(q)) {
+        return {
+          text: "**Kimyodan asosiy ma'lumotlar:**\n\n• Suv formulasi: `H₂O` (2 ta vodorod, 1 ta kislorod)\n• Osh tuzi: `NaCl` (natriy xlorid)\n• Kislorod gazi: `O₂`, Karbonat angidrid: `CO₂`\n• D.I. Mendeleyev davriy jadvalida 118 ta kimyoviy element mavjud.",
+          actions: [],
+        };
+      }
+      return {
+        text: "**O'zbekiston, Qoraqalpog'iston va Ellikqal'a haqida:**\n\n• **Ellikqal'a tumani** Qoraqalpog'iston Respublikasining janubi-sharqida joylashgan bo'lib, qadimgi **Ayoz qal'a**, **Tuproq qal'a** va **Guldursun qal'a** kabi tarixiy yodgorliklari bilan mashhur.\n• **49-sonli maktab** esa Soribiy OFY hududida **1988-yil 1-sentabrdan** beri yoshlarga ta'lim berib kelmoqda!",
+        actions: [{ label: "Maktab lokatsiyasi →", page: "location" }],
+      };
+    }
+
+    // 9. Soat va sana
+    if (/(soat nech|bugun nech|qaysi kun|sana|vaqt nech)/.test(q)) {
+      const now = new Date();
+      const dtStr = now.toLocaleDateString("uz-UZ", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      const tmStr = now.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+      return {
+        text: `**Hozirgi vaqt va sana:**\n\n• Sana: **${dtStr}**\n• Soat: \`${tmStr}\``,
+        actions: [],
+      };
+    }
+
+    // 10. Rahbariyat / Direktor / Admin
+    if (/(direktor|rahbar|orinbosar|o'rinbosar|boshqar|admin|bekzod|elyor|muzaffar|gayrat|g'ayrat|ikram)/.test(q)) {
+      const lines = leadership.map((l) => `• **${l.position}:** ${l.full_name}${l.phone ? ` (\`${l.phone}\`)` : ""}`);
+      return {
+        text: `**49-sonli maktab rahbariyati:**\n\n${lines.join("\n")}\n\n*Eslatma:* Oddiy foydalanuvchilarga login kerak emas — «Rahbariyat kirishi» faqat Direktor va Admin uchun.`,
         actions: [{ label: "Rahbariyat bo'limi →", page: "leadership" }],
       };
     }
 
-    // 5. Instagram va videolar
+    // 11. Instagram va videolar
     if (/(instagram|insta|reels|reel|video|lavha|tomosha)/.test(q)) {
       return {
-        text: `Maktabimizning rasmiy Instagram sahifasi: @49_maktab_ellikqala.\n\nInstagram'ga joylangan videolar va maktab tadbirlarining videolavhalarini yuqori menyudagi «Yangiliklar» → «Instagram» hamda «Tadbirlar» bo'limlarida saytning o'zidan tomosha qilishingiz mumkin (${events.length} ta tadbir, ${(state.instagramPosts || []).length} ta Instagram videosi mavjud).`,
+        text: `**Rasmiy Instagram va videolar:**\n\nMaktabimiz sahifasi: **@49_maktab_ellikqala**\nSaytning **Yangiliklar → Instagram** va **Tadbirlar** bo'limlarida videolarni to'g'ridan-to'g'ri tomosha qilishingiz mumkin (${events.length} ta tadbir, ${(state.instagramPosts || []).length} ta Instagram videosi mavjud).`,
         actions: [
           { label: "Instagram videolari →", page: "news", tab: "instagram" },
           { label: "Tadbirlar →", page: "news", tab: "events" },
@@ -3591,11 +3865,11 @@
       };
     }
 
-    // 6. Yangiliklar, E'lonlar, Tadbirlar, Yutuqlar
+    // 12. Yangiliklar, E'lonlar, Tadbirlar, Yutuqlar
     if (/(yangilik|elon|e'lon|tadbir|yutuq|galaba|g'alaba|olimpiada|xabar)/.test(q)) {
-      const latestAnn = announcements[0] ? `• So'nggi e'lon: «${announcements[0].title}» (${announcements[0].date})` : "";
+      const latestAnn = announcements[0] ? `\n**So'nggi e'lon:** «${announcements[0].title}» (${announcements[0].date})` : "";
       return {
-        text: `Yuqori menyudagi «Yangiliklar» bo'limi 4 ta qismdan iborat:\n1. E'lonlar (${announcements.length} ta)\n2. Tadbirlar — rasm va videolar (${events.length} ta)\n3. Yutuqlar — olimpiada va tanlov g'oliblari (${achievements.length} ta)\n4. Instagram — @49_maktab_ellikqala videolari\n\n${latestAnn}`,
+        text: `**Yangiliklar bo'limi (4 ta qism):**\n\n1. **E'lonlar** (${announcements.length} ta)\n2. **Tadbirlar** — rasm va videolar (${events.length} ta)\n3. **Yutuqlar** — olimpiada va tanlovlar (${achievements.length} ta)\n4. **Instagram** — @49_maktab_ellikqala videolari${latestAnn}`,
         actions: [
           { label: "E'lonlar →", page: "news", tab: "announcements" },
           { label: "Tadbirlar →", page: "news", tab: "events" },
@@ -3604,70 +3878,86 @@
       };
     }
 
-    // 7. Manzil / Lokatsiya / Xarita
-    if (/(manzil|qayer|qayda|joylash|lokatsiya|xarita|map|gps|koordinat|soribiy|barhayot|ellikqal)/.test(q)) {
+    // 13. Manzil / Lokatsiya
+    if (/(manzil|qayer|qayda|joylash|lokatsiya|xarita|map|gps|koordinat|soribiy|barhayot)/.test(q)) {
       const lat = s.location_lat || "41.572770";
       const lng = s.location_lng || "60.890981";
       return {
-        text: `49-sonli umumiy o'rta ta'lim maktabi manzili:\n📍 ${s.location_detail || "Qoraqalpog'iston Respublikasi, Ellikqal'a tumani, Soribiy OFY (Barhayot MFY, Xabarchi ko'chasi, 305-uy)"}\n\nGPS koordinatalari: ${lat}, ${lng}\n«Lokatsiya» bo'limida sun'iy yo'ldosh xaritasi hamda Google/Yandex Maps havolalari mavjud.`,
+        text: `**49-sonli maktab manzili:**\n\n📍 ${s.location_detail || "Qoraqalpog'iston Respublikasi, Ellikqal'a tumani, Soribiy OFY (Barhayot MFY, Xabarchi ko'chasi, 305-uy)"}\n• GPS: \`${lat}, ${lng}\``,
         actions: [
-          { label: "Lokatsiya bo'limi →", page: "location" },
-          { label: "Google Maps'da ochish ↗", href: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` },
+          { label: "Lokatsiya xaritasi →", page: "location" },
+          { label: "Google Maps ↗", href: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` },
         ],
       };
     }
 
-    // 8. Telefon / Aloqa / Murojaat
-    if (/(telefon|raqam|aloqa|murojaat|qongiroq|qo'ng'iroq|boglan|bog'lan|shikoyat|savol yubor)/.test(q)) {
+    // 14. Telefon / Murojaat
+    if (/(telefon|raqam|aloqa|murojaat|qongiroq|qo'ng'iroq|boglan|bog'lan|shikoyat)/.test(q)) {
       return {
-        text: `Maktab bilan bog'lanish va elektron murojaat yuborish:\n📞 Telefon 1: ${p1}\n📞 Telefon 2: ${p2}\n👤 Tizim administratori: ${s.admin_name || "Matsapayev Bekzod Dilshod o'g'li"}\n\nShuningdek, «Murojaatlar» bo'limidagi elektron forma orqali bevosita xabar yuborishingiz mumkin.`,
-        actions: [{ label: "Murojaatlar bo'limi →", page: "contact" }],
+        text: `**Rasmiy aloqa va murojaatlar:**\n\n📞 Telefon 1: \`${p1}\`\n📞 Telefon 2: \`${p2}\`\n👤 Administrator: **${s.admin_name || "Matsapayev Bekzod Dilshod o'g'li"}**\n\n«Murojaatlar» bo'limidan elektron xabar ham yuborishingiz mumkin.`,
+        actions: [{ label: "Murojaat yuborish →", page: "contact" }],
       };
     }
 
-    // 9. Aniq o'qituvchi ismini qidirish (43 nafar ichidan!)
-    const tokens = q.split(" ").filter((w) => w.length >= 4 && !["maktab", "haqida", "ustoz", "oqituvchi", "o'qituvchi", "qachon", "qayerda", "kimlar", "nechta", "boladi", "bo'ladi", "saytni", "saytda"].includes(w));
+    // 15. Aniq o'qituvchini qidirish (43 nafar ichidan)
+    const stopWords = new Set(["maktab", "haqida", "ustoz", "oqituvchi", "o'qituvchi", "qachon", "qayerda", "kimlar", "nechta", "boladi", "bo'ladi", "saytni", "saytda", "qanday", "menga", "tushuntir", "bering", "nima"]);
+    const tokens = q.split(" ").filter((w) => w.length >= 4 && !stopWords.has(w));
     if (tokens.length) {
-      const matchedTeachers = teachers.filter((t) => {
-        const tn = normalizeForSearch(t.full_name);
-        return tokens.some((tok) => tn.includes(tok));
-      });
-      if (matchedTeachers.length > 0 && matchedTeachers.length <= 6) {
-        const lines = matchedTeachers.map((t) => `• ${t.full_name} — ${t.subject} (${t.category})`);
+      const matched = teachers.filter((t) => tokens.some((tok) => normalizeForSearch(t.full_name).includes(tok)));
+      if (matched.length > 0 && matched.length <= 6) {
+        const lines = matched.map((t) => `• **${t.full_name}** — ${t.subject} (${t.category})`);
         return {
-          text: `So'rovingiz bo'yicha topilgan 49-maktab xodimi:\n\n${lines.join("\n")}\n\nBarcha ${teachers.length} nafar o'qituvchini «O'qituvchilar» bo'limida ko'rishingiz mumkin.`,
-          actions: [{ label: "O'qituvchilar ro'yxati →", page: "teachers" }],
+          text: `**49-maktab o'qituvchilari ro'yxatidan topildi:**\n\n${lines.join("\n")}`,
+          actions: [{ label: "Barcha 43 o'qituvchi →", page: "teachers" }],
         };
       }
     }
 
-    // 10. O'qituvchilar / O'quvchilar / Sinf xonalari / Maktab tarixi
-    if (/(oqituvchi|o'qituvchi|ustoz|pedagog|oquvchi|o'quvchi|nechta|soni|qachon ochilgan|1988|sinf|kutubxona|rasm|galereya)/.test(q)) {
+    // 16. Statistika / O'qituvchilar / O'quvchilar / Sinf xonalari
+    if (/(oqituvchi|o'qituvchi|ustoz|pedagog|oquvchi|o'quvchi|nechta|soni|1988|sinf|kutubxona|rasm|galereya)/.test(q)) {
       return {
-        text: `49-sonli maktabning asosiy ko'rsatkichlari:\n• Tashkil etilgan sana: ${s.founded_date || "01/09/1988"}\n• Jami o'quvchilar: ${s.total_students || "473"} nafar (1–11-sinflar)\n• Jami o'qituvchilar: ${s.total_teachers || teachers.length} nafar (tizimda barcha ${teachers.length} nafar ustoz kiritilgan)\n• Direktor o'rinbosarlari: ${s.deputy_directors || "2"} nafar\n• Maktab fotolari: ${(state.gallery || []).length} ta rasm «Sinf xonalari» bo'limida joylashgan.`,
+        text: `**49-sonli maktab ko'rsatkichlari:**\n\n• Tashkil etilgan: **${s.founded_date || "01/09/1988"}**\n• O'quvchilar: **${s.total_students || "473"} nafar** (1–11-sinflar)\n• O'qituvchilar: **${teachers.length} nafar**\n• Direktor o'rinbosarlari: **${s.deputy_directors || "2"} nafar**\n• Maktab fotolari: **${(state.gallery || []).length} ta** («Sinf xonalari» bo'limida)`,
         actions: [
-          { label: "O'qituvchilar (43) →", page: "teachers" },
+          { label: "O'qituvchilar →", page: "teachers" },
           { label: "O'quvchilar →", page: "students" },
           { label: "Sinf xonalari →", page: "gallery" },
         ],
       };
     }
 
-    // 11. Kirish / Parol / Admin tahrirlash
-    if (/(kirish|login|parol|tahrir|ozgartir|o'zgartir|yuklash|boshqaruv)/.test(q)) {
+    // 17. Salomlashish / Rahmat / Yaxshi o'qish / Motivatsiya
+    if (/^(salom|assalom|hello|hi|privet|привет|qalaysan|yaxshimisiz)/.test(q)) {
       return {
-        text: "Saytdan foydalanish uchun oddiy o'quvchi va ota-onalarga login-parol KERAK EMAS — hamma bo'limlar ochiq!\n\nFaqat Maktab direktori va Tizim administratori yuqori o'ng burchakdagi «Rahbariyat kirishi» tugmasi orqali kirib, yangiliklar, videolar, to'garaklar va o'qituvchilarni saytning o'zidan tahrirlay oladi (4 marta xato kiritilsa 120 soniya bloklanadi).",
-        actions: [{ label: "Bosh sahifa →", page: "home" }],
+        text: "Va alaykum assalom! Men **Maktab 49 AI Yordamchisi**man. Sizga qanday yordam bera olaman?\n\nMaktab, to'garaklar, o'qituvchilar, matematika misollari, fizika/ingliz tili qoidalari yoki **IQ Test** haqida bemalol so'rashingiz mumkin!",
+        actions: [
+          { label: "🧠 IQ Test →", page: "iq" },
+          { label: "To'garaklar →", page: "clubs" },
+        ],
+      };
+    }
+    if (/(rahmat|raxmat|tashakkur|spasibo|thank)/.test(q)) {
+      return {
+        text: "Arzimaydi! Har doim yordam berishga tayyorman. O'qish va ishlaringizda ulkan muvaffaqiyatlar tilayman!",
+        actions: [{ label: "🧠 IQ Testni sinab ko'ring →", page: "iq" }],
+      };
+    }
+    if (/(qanday yaxshi o'qi|imtihon|tayyorlan|maslahat|motivatsiya|vaqtni to'g'ri)/.test(q)) {
+      return {
+        text: "**Samarali o'qish va imtihonlarga tayyorlanish bo'yicha 5 ta oltin qoida:**\n\n1. **Pomodoro usuli:** 25 daqiqa to'liq diqqat bilan o'qing, 5 daqiqa dam oling.\n2. **Amaliyot:** Formulani yodlashdan ko'ra kamida 5 ta misol yechib mustahkamlang.\n3. **To'garaklar:** Maktabimizdagi Algebra, Ingliz tili va Fizika to'garaklariga muntazam qatnashing.\n4. **Takrorlash:** O'rgangan mavzuni ertasi kuni va 1 haftadan keyin qisqa takrorlang.\n5. **Uyqu va rejim:** 7–8 soat sifatli uyqu xotirani 2 barobar kuchaytiradi!",
+        actions: [
+          { label: "To'garaklar →", page: "clubs" },
+          { label: "🧠 IQ Test →", page: "iq" },
+        ],
       };
     }
 
-    // 12. Umumiy qo'llanma (saytni tushunmaganlar uchun)
+    // 18. Sayt haqida / Umumiy yordam (har qanday savolga aniq va foydali javob)
     return {
-      text: `49-sonli maktab platformasi bo'yicha to'liq qo'llanma:\n\nYuqoridagi menyudan kerakli bo'limni tanlang:\n• Bosh sahifa — maktab haqida qisqacha ma'lumot va ko'rsatkichlar\n• Yangiliklar — E'lonlar, Tadbirlar (rasm/video), Yutuqlar va Instagram videolari\n• To'garaklar — Algebra, Ingliz tili va Fizika to'garaklari jadvali\n• Rahbariyat va O'qituvchilar — 43 nafar ustoz va rahbarlar ro'yxati\n• O'quvchilar va Sinf xonalari — ta'lim bosqichlari va maktab fotolari\n• Lokatsiya va Murojaatlar — xarita, telefonlar (${p1}) va onlayn murojaat\n\nYuqori o'ng burchakda «Lotin | Кирилл» alifbo tugmasi va «Tungi rejim» mavjud!`,
+      text: `Savolingizni qabul qildim: *«${rawQuestion.trim()}»*\n\nMen sizga quyidagi yo'nalishlarda aniq va tezkor yordam bera olaman:\n• **49-maktab portali:** Yangiliklar, To'garaklar (Algebra, Ingliz tili, Fizika), 43 nafar O'qituvchilar, Rahbariyat, Sinf xonalari, Lokatsiya va Murojaatlar (\`${p1}\`)\n• **Matematik misol yechish:** masalan \`(120 + 45) * 4\`, \`400 ning 15%\`, \`sqrt(225)\`, \`x^2 - 5x + 6 = 0\`\n• **Fanlardan tushuntirish:** Algebra, Fizika (Nyuton, Om), Ingliz tili zamonlari, Informatika, Biologiya, Kimyo\n• **Interaktiv IQ Test** va **Hozirgi / Yangilangan alifbo** qo'llanmasi\n\nAniqroq savol yozing — darhol batafsil javob beraman!`,
       actions: [
+        { label: "🧠 IQ Test →", page: "iq" },
         { label: "Yangiliklar →", page: "news" },
         { label: "To'garaklar →", page: "clubs" },
-        { label: "Lokatsiya →", page: "location" },
         { label: "Murojaatlar →", page: "contact" },
       ],
     };
@@ -3677,10 +3967,9 @@
     const clean = String(questionText || "").trim();
     if (!clean) return;
     initAiWelcomeIfNeeded();
-    appendAiMessage("user", clean);
+    appendAiMessage("user", clean, [], false);
     if (aiInput) aiInput.value = "";
 
-    // Jonli "AI yozmoqda..." animatsiyasi
     const typingEl = document.createElement("div");
     typingEl.className = "ai-msg is-bot";
     typingEl.innerHTML = `<div class="ai-msg-avatar">AI</div><div class="ai-msg-bubble"><div class="ai-typing-dots"><span></span><span></span><span></span></div></div>`;
@@ -3690,8 +3979,8 @@
     setTimeout(() => {
       typingEl.remove();
       const reply = buildAiAnswer(clean);
-      appendAiMessage("bot", reply.text, reply.actions || []);
-    }, 340);
+      appendAiMessage("bot", reply.text, reply.actions || [], true);
+    }, 320);
   }
 
   aiForm?.addEventListener("submit", (e) => {
@@ -3709,10 +3998,392 @@
     initAiWelcomeIfNeeded();
   });
 
-  // Boshlang'ich alifbo va jonli soatni ishga tushirish
+  // ---- 10D. INTERAKTIV IQ TEST (12 SAVOL, VIZUAL SVG PUZZLE, TAYMER VA TAHLIL) ----
+  const IQ_BEST_KEY = "maktab49_best_iq_v1";
+  const IQ_QUESTIONS = [
+    {
+      cat: "Matematika",
+      q: "Ketma-ketlikdagi keyingi sonni toping:  2, 6, 12, 20, 30, ?",
+      options: ["38", "40", "42", "44"],
+      answer: 2,
+      explain: "Farqlar har safar +2 ga ortadi: +4, +6, +8, +10, +12 → 30 + 12 = 42.",
+    },
+    {
+      cat: "Mantiq",
+      q: "5 ta dastgoh 5 daqiqada 5 ta detal tayyorlaydi. 100 ta dastgoh 100 ta detalni necha daqiqada tayyorlaydi?",
+      options: ["1 daqiqada", "5 daqiqada", "20 daqiqada", "100 daqiqada"],
+      answer: 1,
+      explain: "1 ta dastgoh 1 ta detalni 5 daqiqada tayyorlaydi. 100 ta dastgoh parallel ishlaganda ham 5 daqiqa ketadi.",
+    },
+    {
+      cat: "Fazoviy fikrlash",
+      q: "Shakllar qonuniyatini toping: 4-katakda strelka qaysi tomonga qaragan bo'ladi?",
+      visual: `<svg width="360" height="84" viewBox="0 0 360 84" fill="none">
+        <rect x="4" y="8" width="68" height="68" rx="14" fill="#13234a" stroke="#38bdf8" stroke-width="2"/>
+        <path d="M38 56V26M38 26L26 38M38 26L50 38" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="96" y="8" width="68" height="68" rx="14" fill="#13234a" stroke="#8b5cf6" stroke-width="2"/>
+        <path d="M116 42H146M146 42L134 30M146 42L134 54" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="188" y="8" width="68" height="68" rx="14" fill="#13234a" stroke="#10b981" stroke-width="2"/>
+        <path d="M222 28V58M222 58L210 46M222 58L234 46" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="280" y="8" width="68" height="68" rx="14" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <text x="314" y="51" text-anchor="middle" fill="#fbbf24" font-size="28" font-weight="800">?</text>
+      </svg>`,
+      options: ["Yuqoriga (↑)", "O'ngga (→)", "Pastga (↓)", "Chapga (←)"],
+      answer: 3,
+      explain: "Strelka har qadamda soat strelkasi bo'ylab 90° buriladi: Yuqori → O'ng → Past → Chap (←).",
+    },
+    {
+      cat: "Tahlil",
+      q: "Mantiqiy juftlikni to'ldiring:   Kitob : Kutubxona  ::  Rasm : ?",
+      options: ["Qalam", "Galereya", "Bo'yoq", "Ramka"],
+      answer: 1,
+      explain: "Kitoblar saqlanadigan va namoyish etiladigan joy — Kutubxona; rasmlar joyi — Galereya.",
+    },
+    {
+      cat: "Matematika",
+      q: "Qatorning keyingi sonini toping:  3, 5, 9, 17, 33, ?",
+      options: ["55", "63", "65", "67"],
+      answer: 2,
+      explain: "Har bir son 2 ga ko'paytirilib 1 ayriladi (yoki farqlar 2, 4, 8, 16, 32): 33 + 32 = 65.",
+    },
+    {
+      cat: "Mantiq",
+      q: "Akasi 16 yoshda, singlisi esa undan 4 barobar kichik. Akasi singlisidan 2 barobar katta bo'lganda, akasi necha yoshda bo'ladi?",
+      options: ["20 yoshda", "22 yoshda", "24 yoshda", "28 yoshda"],
+      answer: 2,
+      explain: "Singlisi hozir 16 ÷ 4 = 4 yoshda. Yosh farqi 12 yil. Farq 12 yil bo'lganda 2 barobar katta bo'lishi uchun singlisi 12, akasi 24 yoshda bo'ladi.",
+    },
+    {
+      cat: "Fazoviy fikrlash",
+      q: "Nuqtalar soni qonuniyatini toping: 4-doirada nechta nuqta bo'lishi kerak?",
+      visual: `<svg width="360" height="84" viewBox="0 0 360 84" fill="none">
+        <circle cx="40" cy="42" r="32" fill="#13234a" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="40" cy="42" r="6" fill="#38bdf8"/>
+        <circle cx="132" cy="42" r="32" fill="#13234a" stroke="#8b5cf6" stroke-width="2"/>
+        <circle cx="122" cy="42" r="5" fill="#a78bfa"/><circle cx="142" cy="42" r="5" fill="#a78bfa"/>
+        <circle cx="224" cy="42" r="32" fill="#13234a" stroke="#10b981" stroke-width="2"/>
+        <circle cx="212" cy="32" r="5" fill="#34d399"/><circle cx="236" cy="32" r="5" fill="#34d399"/>
+        <circle cx="212" cy="52" r="5" fill="#34d399"/><circle cx="236" cy="52" r="5" fill="#34d399"/>
+        <circle cx="316" cy="42" r="32" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <text x="316" y="51" text-anchor="middle" fill="#fbbf24" font-size="28" font-weight="800">?</text>
+      </svg>`,
+      options: ["6 ta nuqta", "8 ta nuqta", "9 ta nuqta", "10 ta nuqta"],
+      answer: 1,
+      explain: "Har qadamda nuqtalar soni 2 barobar ortadi: 1 → 2 → 4 → 8 ta nuqta.",
+    },
+    {
+      cat: "Tahlil",
+      q: "Agar harflar shifrlanganda A → C, B → D, C → E bo'lsa, «KOD» so'zi qanday yoziladi?",
+      options: ["LPE", "MQF", "NQF", "MPF"],
+      answer: 1,
+      explain: "Har bir harf alifboda 2 ta oldinga siljiydi: K→M, O→Q, D→F → MQF.",
+    },
+    {
+      cat: "Mantiq",
+      q: "Barcha atirgullar guldir. Ba'zi gullar tez so'liydi. Quyidagi xulosalardan qaysi biri ANIQ to'g'ri?",
+      options: [
+        "Barcha atirgullar tez so'liydi",
+        "Hech bir atirgul tez so'limaydi",
+        "Ba'zi atirgullar tez so'lishi mumkin",
+        "Barcha gullar atirguldir",
+      ],
+      answer: 2,
+      explain: "Faqat «ba'zi gullar» deyilgani uchun atirgullarning hammasi ham emas, balki ba'zilari tez so'lishi mumkin degan ehtimol to'g'ri.",
+    },
+    {
+      cat: "Matematika",
+      q: "Fibonachchi ketma-ketligini davom ettiring:  1, 1, 2, 3, 5, 8, 13, ?",
+      options: ["19", "20", "21", "23"],
+      answer: 2,
+      explain: "Har bir son o'zidan oldingi ikkita sonning yig'indisiga teng: 8 + 13 = 21.",
+    },
+    {
+      cat: "Fazoviy fikrlash",
+      q: "Jadvaldagi 9-katakda qaysi son bo'lishi kerak?",
+      visual: `<svg width="246" height="174" viewBox="0 0 246 174" fill="none">
+        <rect x="6" y="6" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="42" y="37" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">2</text>
+        <rect x="87" y="6" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="123" y="37" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">5</text>
+        <rect x="168" y="6" width="72" height="48" rx="10" fill="#1b2d5b" stroke="#34d399" stroke-width="1.8"/><text x="204" y="37" text-anchor="middle" fill="#6ee7b7" font-size="20" font-weight="800">7</text>
+        <rect x="6" y="63" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="42" y="94" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">4</text>
+        <rect x="87" y="63" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="123" y="94" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">9</text>
+        <rect x="168" y="63" width="72" height="48" rx="10" fill="#1b2d5b" stroke="#34d399" stroke-width="1.8"/><text x="204" y="94" text-anchor="middle" fill="#6ee7b7" font-size="20" font-weight="800">13</text>
+        <rect x="6" y="120" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="42" y="151" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">6</text>
+        <rect x="87" y="120" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="123" y="151" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">11</text>
+        <rect x="168" y="120" width="72" height="48" rx="10" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="6 4"/><text x="204" y="151" text-anchor="middle" fill="#fbbf24" font-size="22" font-weight="800">?</text>
+      </svg>`,
+      options: ["15", "16", "17", "19"],
+      answer: 2,
+      explain: "Har bir qatorda 1-son + 2-son = 3-son: 2+5=7, 4+9=13, 6+11=17.",
+    },
+    {
+      cat: "Tahlil",
+      q: "Qaysi so'z mantiqan qolgan uchitasiga mos kelmaydi (ortiqcha)?",
+      options: ["Uchburchak", "Kvadrat", "Doira", "Kub"],
+      answer: 3,
+      explain: "Uchburchak, kvadrat va doira — tekis (2D) shakllar; Kub esa fazoviy (3D) jismdir.",
+    },
+  ];
+
+  const iqState = {
+    running: false,
+    userName: "",
+    index: 0,
+    answers: [],
+    secondsLeft: 600,
+    startTimeMs: 0,
+    timerId: null,
+    lastResultText: "",
+  };
+
+  function renderIqBestBanner() {
+    const el = document.getElementById("iq-best-banner");
+    if (!el) return;
+    try {
+      const best = JSON.parse(localStorage.getItem(IQ_BEST_KEY) || "null");
+      if (best && best.iq) {
+        el.textContent = `🏆 Sizning eng yaxshi natijangiz: ${best.iq} IQ (${best.correct}/12 to'g'ri)`;
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
+      }
+    } catch { el.classList.add("hidden"); }
+  }
+
+  function updateIqTimerDisplay() {
+    const tEl = document.getElementById("iq-timer-text");
+    const pill = document.getElementById("iq-timer-pill");
+    const mm = String(Math.floor(iqState.secondsLeft / 60)).padStart(2, "0");
+    const ss = String(iqState.secondsLeft % 60).padStart(2, "0");
+    if (tEl) tEl.textContent = `${mm}:${ss}`;
+    if (pill) pill.classList.toggle("is-low", iqState.secondsLeft <= 60);
+  }
+
+  function renderIqQuestion() {
+    const item = IQ_QUESTIONS[iqState.index];
+    if (!item) return;
+    document.getElementById("iq-q-counter").textContent = `Savol ${iqState.index + 1} / ${IQ_QUESTIONS.length}`;
+    document.getElementById("iq-q-category").textContent = item.cat;
+    document.getElementById("iq-progress-fill").style.width = `${Math.round(((iqState.index + 1) / IQ_QUESTIONS.length) * 100)}%`;
+
+    const vis = document.getElementById("iq-q-visual");
+    if (item.visual) {
+      vis.innerHTML = item.visual;
+      vis.classList.remove("hidden");
+    } else {
+      vis.innerHTML = "";
+      vis.classList.add("hidden");
+    }
+
+    document.getElementById("iq-q-text").textContent = item.q;
+    const optsEl = document.getElementById("iq-options");
+    const letters = ["A", "B", "C", "D"];
+    optsEl.innerHTML = item.options
+      .map((opt, idx) => {
+        const selected = iqState.answers[iqState.index] === idx ? "selected" : "";
+        return `<button type="button" class="iq-option-btn ${selected}" data-iq-opt="${idx}"><span class="iq-opt-letter">${letters[idx]}</span><span>${esc(opt)}</span></button>`;
+      })
+      .join("");
+
+    optsEl.querySelectorAll("[data-iq-opt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        iqState.answers[iqState.index] = Number(btn.dataset.iqOpt);
+        renderIqQuestion();
+      });
+    });
+
+    const prevBtn = document.getElementById("iq-prev-btn");
+    const nextBtn = document.getElementById("iq-next-btn");
+    const finBtn = document.getElementById("iq-finish-btn");
+    if (prevBtn) prevBtn.disabled = iqState.index === 0;
+    const isLast = iqState.index === IQ_QUESTIONS.length - 1;
+    nextBtn?.classList.toggle("hidden", isLast);
+    finBtn?.classList.toggle("hidden", !isLast);
+    if (currentScript === "reformed") scheduleScriptRefresh();
+  }
+
+  function launchIqConfetti() {
+    const host = document.getElementById("iq-confetti");
+    if (!host) return;
+    host.innerHTML = "";
+    const palette = ["#38bdf8", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899"];
+    for (let i = 0; i < 36; i++) {
+      const piece = document.createElement("i");
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = palette[i % palette.length];
+      piece.style.animationDelay = `${Math.random() * 0.6}s`;
+      piece.style.animationDuration = `${1.8 + Math.random() * 1.1}s`;
+      host.appendChild(piece);
+    }
+    setTimeout(() => { host.innerHTML = ""; }, 3500);
+  }
+
+  function finishIqTest() {
+    if (iqState.timerId) {
+      clearInterval(iqState.timerId);
+      iqState.timerId = null;
+    }
+    iqState.running = false;
+
+    const elapsedSec = Math.max(1, Math.round((Date.now() - iqState.startTimeMs) / 1000));
+    let correctCount = 0;
+    const catTotals = {};
+    const catCorrect = {};
+    IQ_QUESTIONS.forEach((q, idx) => {
+      catTotals[q.cat] = (catTotals[q.cat] || 0) + 1;
+      catCorrect[q.cat] = catCorrect[q.cat] || 0;
+      if (iqState.answers[idx] === q.answer) {
+        correctCount++;
+        catCorrect[q.cat]++;
+      }
+    });
+
+    // IQ ballini hisoblash (80–145 oralig'ida, to'g'ri javob + tezkorlik bonusi)
+    const baseIq = 80 + Math.round((correctCount / IQ_QUESTIONS.length) * 58);
+    const speedBonus = correctCount >= 8 && elapsedSec <= 300 ? 7 : correctCount >= 6 && elapsedSec <= 420 ? 4 : 0;
+    const iqScore = Math.min(145, baseIq + speedBonus);
+
+    let levelTitle = "O'rtacha daraja";
+    let levelDesc = "Yaxshi boshlanish! Mantiqiy mashqlar va fan to'garaklari bilan natijangizni tezda 120+ ga ko'tarishingiz mumkin.";
+    if (iqScore >= 130) {
+      levelTitle = "🌟 Daho / Juda yuqori intellekt";
+      levelDesc = "Ajoyib natija! Sizda kuchli analitik fikrlash, tez mantiqiy xulosa chiqarish va murakkab qonuniyatlarni ko'rish qobiliyati bor!";
+    } else if (iqScore >= 115) {
+      levelTitle = "🚀 Yuqori intellekt darajasi";
+      levelDesc = "Zo'r natija! Siz mantiqiy va matematik masalalarni o'rtachadan ancha yuqori darajada hal qilasiz.";
+    } else if (iqScore >= 100) {
+      levelTitle = "✅ Yaxshi / O'rtachadan yuqori";
+      levelDesc = "Barakalla! Mustahkam mantiqiy fikrlashingiz bor. Yana biroz mashq qilsangiz, eng yuqori pog'onaga chiqasiz.";
+    }
+
+    // Eng yaxshi natijani saqlash
+    try {
+      const prev = JSON.parse(localStorage.getItem(IQ_BEST_KEY) || "null");
+      if (!prev || iqScore > prev.iq) {
+        localStorage.setItem(IQ_BEST_KEY, JSON.stringify({ iq: iqScore, correct: correctCount, date: new Date().toISOString().slice(0, 10) }));
+      }
+    } catch { /* ignore */ }
+
+    document.getElementById("iq-quiz-screen").classList.add("hidden");
+    document.getElementById("iq-result-screen").classList.remove("hidden");
+
+    const userTag = document.getElementById("iq-result-user-tag");
+    userTag.textContent = iqState.userName ? `${iqState.userName} — Shaxsiy IQ Natijasi` : "Sizning Shaxsiy IQ Natijangiz";
+    document.getElementById("iq-level-badge").textContent = levelTitle;
+    document.getElementById("iq-level-desc").textContent = levelDesc;
+
+    const mm = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+    const ss = String(elapsedSec % 60).padStart(2, "0");
+    document.getElementById("iq-summary-stats").innerHTML = `
+      <div class="iq-meta-box"><strong>${correctCount} / ${IQ_QUESTIONS.length}</strong><span>To'g'ri javoblar</span></div>
+      <div class="iq-meta-box"><strong>${Math.round((correctCount / IQ_QUESTIONS.length) * 100)}%</strong><span>Aniqlik darajasi</span></div>
+      <div class="iq-meta-box"><strong>${mm}:${ss}</strong><span>Sarflangan vaqt</span></div>`;
+
+    document.getElementById("iq-breakdown").innerHTML = Object.keys(catTotals)
+      .map((cat) => {
+        const pct = Math.round((catCorrect[cat] / catTotals[cat]) * 100);
+        return `
+        <div class="iq-cat-bar-box">
+          <div class="iq-cat-bar-head"><span>${esc(cat)}</span><span>${catCorrect[cat]}/${catTotals[cat]} (${pct}%)</span></div>
+          <div class="progress-track"><div class="progress-fill fill-blue" style="width:${pct}%"></div></div>
+        </div>`;
+      })
+      .join("");
+
+    // Javoblar tahlili
+    const revEl = document.getElementById("iq-review-list");
+    revEl.classList.add("hidden");
+    revEl.innerHTML = IQ_QUESTIONS.map((q, idx) => {
+      const userAns = iqState.answers[idx];
+      const ok = userAns === q.answer;
+      const userLabel = userAns !== undefined ? q.options[userAns] : "Belgilangan emas";
+      return `
+      <div class="iq-review-item ${ok ? "" : "is-wrong"}">
+        <strong>${idx + 1}. ${esc(q.q)}</strong>
+        <div class="iq-review-meta">
+          Sizning javobingiz: <span style="color:${ok ? "#34d399" : "#fb7185"};font-weight:700;">${esc(userLabel)} ${ok ? "✓" : "✗"}</span>
+          ${!ok ? ` • To'g'ri javob: <span style="color:#34d399;font-weight:700;">${esc(q.options[q.answer])}</span>` : ""}<br/>
+          Izoh: ${esc(q.explain)}
+        </div>
+      </div>`;
+    }).join("");
+
+    // Doiraviy IQ indikator animatsiyasi
+    const circle = document.getElementById("iq-gauge-progress");
+    const scoreEl = document.getElementById("iq-score-num");
+    const circum = 477.5;
+    const ratio = Math.max(0.12, Math.min(1, (iqScore - 70) / 80));
+    if (circle) {
+      circle.style.strokeDashoffset = String(circum);
+      setTimeout(() => { circle.style.strokeDashoffset = String(circum * (1 - ratio)); }, 80);
+    }
+    let curVal = 70;
+    const stepTimer = setInterval(() => {
+      curVal += Math.ceil((iqScore - curVal) / 6);
+      if (curVal >= iqScore) {
+        curVal = iqScore;
+        clearInterval(stepTimer);
+      }
+      if (scoreEl) scoreEl.textContent = String(curVal);
+    }, 30);
+
+    iqState.lastResultText = `Maktab 49 IQ Testi natijam${iqState.userName ? ` (${iqState.userName})` : ""}: ${iqScore} IQ — ${levelTitle} (${correctCount}/${IQ_QUESTIONS.length} to'g'ri, vaqt: ${mm}:${ss})`;
+    launchIqConfetti();
+    renderIqBestBanner();
+    if (currentScript === "reformed") scheduleScriptRefresh();
+  }
+
+  document.getElementById("iq-start-btn")?.addEventListener("click", () => {
+    iqState.userName = (document.getElementById("iq-user-name")?.value || "").trim();
+    iqState.running = true;
+    iqState.index = 0;
+    iqState.answers = [];
+    iqState.secondsLeft = 600;
+    iqState.startTimeMs = Date.now();
+    document.getElementById("iq-start-screen").classList.add("hidden");
+    document.getElementById("iq-result-screen").classList.add("hidden");
+    document.getElementById("iq-quiz-screen").classList.remove("hidden");
+    updateIqTimerDisplay();
+    renderIqQuestion();
+    if (iqState.timerId) clearInterval(iqState.timerId);
+    iqState.timerId = setInterval(() => {
+      iqState.secondsLeft--;
+      updateIqTimerDisplay();
+      if (iqState.secondsLeft <= 0) finishIqTest();
+    }, 1000);
+  });
+
+  document.getElementById("iq-prev-btn")?.addEventListener("click", () => {
+    if (iqState.index > 0) { iqState.index--; renderIqQuestion(); }
+  });
+  document.getElementById("iq-next-btn")?.addEventListener("click", () => {
+    if (iqState.index < IQ_QUESTIONS.length - 1) { iqState.index++; renderIqQuestion(); }
+  });
+  document.getElementById("iq-finish-btn")?.addEventListener("click", finishIqTest);
+  document.getElementById("iq-retry-btn")?.addEventListener("click", () => {
+    document.getElementById("iq-result-screen").classList.add("hidden");
+    document.getElementById("iq-start-screen").classList.remove("hidden");
+    renderIqBestBanner();
+  });
+  document.getElementById("iq-toggle-review-btn")?.addEventListener("click", (e) => {
+    const rev = document.getElementById("iq-review-list");
+    const isHidden = rev.classList.toggle("hidden");
+    e.target.textContent = isHidden ? "Javoblar tahlilini ko'rish" : "Tahlilni yashirish";
+  });
+  document.getElementById("iq-copy-result-btn")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(iqState.lastResultText);
+      showToast("IQ natijangiz nusxalandi ✓", "success");
+    } catch {
+      window.prompt("Natijani nusxalang:", iqState.lastResultText);
+    }
+  });
+
+  // Boshlang'ich ishga tushirish: zarralar kanvasi, alifbo, jonli soat va IQ rekordi
+  initParticlesCanvas();
+  renderIqBestBanner();
   try {
     const savedScript = localStorage.getItem(SCRIPT_STORAGE_KEY);
-    if (savedScript === "cyrillic") setScript("cyrillic");
+    if (savedScript === "reformed") setScript("reformed");
   } catch { /* ignore */ }
   updateLiveGreeting();
   setInterval(updateLiveGreeting, 30000);
