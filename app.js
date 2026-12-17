@@ -3538,7 +3538,7 @@
     const p2 = s.phone_2 || "+998 77 312 84 85";
 
     // 1. Alifbo (Lotin / Kirill) haqida
-    if (/(alifbo|lotin|kiril|kirill|yozuv|harf|shrift|til)/.test(q)) {
+    if (/(alifbo|lotin|kiril|kirill|yozuv|shrift)/.test(q)) {
       return {
         text: "Saytning yuqori o'ng burchagida «Lotin | Кирилл» tugmasi joylashgan.\n\n• «Lotin» — yangi o'zbek alifbosiga o'tkazadi.\n• «Кирилл» — avvalgi (kirill) alifboga bir zumda o'tkazadi.\n\nTanlovingiz brauzerda saqlanib qoladi!",
         actions: [{ label: "Bosh sahifaga qaytish", page: "home" }],
