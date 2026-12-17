@@ -3998,135 +3998,454 @@
     initAiWelcomeIfNeeded();
   });
 
-  // ---- 10D. INTERAKTIV IQ TEST (12 SAVOL, VIZUAL SVG PUZZLE, TAYMER VA TAHLIL) ----
+  // ---- 10D. DINAMIK INTERAKTIV IQ TEST (HAR SAFAR YANGI VA O'ZGARUVCHAN SAVOLLAR!) ----
   const IQ_BEST_KEY = "maktab49_best_iq_v1";
-  const IQ_QUESTIONS = [
-    {
+  const IQ_SEEN_KEY = "maktab49_iq_seen_v1";
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function makeNumericOptions(correctVal, deltas) {
+    const set = new Set([correctVal]);
+    for (const d of shuffleArr(deltas)) {
+      const cand = correctVal + d;
+      if (cand > 0 && !set.has(cand)) set.add(cand);
+      if (set.size === 4) break;
+    }
+    let step = 1;
+    while (set.size < 4) {
+      if (correctVal + step > 0) set.add(correctVal + step);
+      step++;
+    }
+    const opts = shuffleArr(Array.from(set));
+    return { options: opts.map(String), answer: opts.indexOf(correctVal) };
+  }
+
+  function shuffleQuestionOptions(item) {
+    const indexed = item.options.map((text, idx) => ({ text, isCorrect: idx === item.answer }));
+    const mixed = shuffleArr(indexed);
+    return {
+      ...item,
+      options: mixed.map((x) => x.text),
+      answer: mixed.findIndex((x) => x.isCorrect),
+    };
+  }
+
+  // 5 ta har safar yangidan generatsiya qilinadigan dinamik IQ savollari
+  function genNumberSequenceQ() {
+    const kind = randInt(0, 3);
+    if (kind === 0) {
+      // Kvadratik o'sish (+d, +d+2, +d+4, ...)
+      const start = randInt(1, 7);
+      const d0 = randInt(2, 5);
+      const seq = [start];
+      for (let i = 0; i < 5; i++) seq.push(seq[seq.length - 1] + d0 + i * 2);
+      const ans = seq.pop();
+      const { options, answer } = makeNumericOptions(ans, [-4, -2, 2, 4, 6]);
+      return {
+        cat: "Matematika",
+        q: `Ketma-ketlikdagi keyingi sonni toping:  ${seq.join(", ")}, ?`,
+        options,
+        answer,
+        explain: `Farqlar har safar +2 ga ortib boradi (${d0}, ${d0 + 2}, ${d0 + 4}, ${d0 + 6}, ${d0 + 8}) → ${seq[seq.length - 1]} + ${d0 + 8} = ${ans}.`,
+      };
+    }
+    if (kind === 1) {
+      // 2x + k qonuniyati
+      const a0 = randInt(2, 5);
+      const k = randInt(-1, 3) || 1;
+      const seq = [a0];
+      for (let i = 0; i < 4; i++) seq.push(seq[seq.length - 1] * 2 + k);
+      const ans = seq.pop();
+      const { options, answer } = makeNumericOptions(ans, [-4, -2, 2, 4, 6, -6]);
+      return {
+        cat: "Matematika",
+        q: `Qatorning keyingi sonini aniqlang:  ${seq.join(", ")}, ?`,
+        options,
+        answer,
+        explain: `Har bir keyingi son oldingisini 2 ga ko'paytirib ${k > 0 ? `+${k} qo'shish` : `${k} ayirish`} orqali olinadi: ${seq[seq.length - 1]} × 2 ${k >= 0 ? `+ ${k}` : `- ${Math.abs(k)}`} = ${ans}.`,
+      };
+    }
+    if (kind === 2) {
+      // Maxsus Fibonachchi qatori
+      const a = randInt(1, 4);
+      const b = randInt(2, 6);
+      const seq = [a, b];
+      for (let i = 0; i < 5; i++) seq.push(seq[seq.length - 1] + seq[seq.length - 2]);
+      const ans = seq.pop();
+      const { options, answer } = makeNumericOptions(ans, [-3, -1, 2, 4, -2]);
+      return {
+        cat: "Matematika",
+        q: `Ketma-ketlikni davom ettiring:  ${seq.join(", ")}, ?`,
+        options,
+        answer,
+        explain: `Har bir son o'zidan oldingi ikkita sonning yig'indisiga teng: ${seq[seq.length - 2]} + ${seq[seq.length - 1]} = ${ans}.`,
+      };
+    }
+    // Navbatlashuvchi (+a, ×2) qonuniyati
+    const start = randInt(2, 6);
+    const add = randInt(2, 5);
+    const s0 = start;
+    const s1 = s0 + add;
+    const s2 = s1 * 2;
+    const s3 = s2 + add;
+    const s4 = s3 * 2;
+    const ans = s4 + add;
+    const { options, answer } = makeNumericOptions(ans, [-3, -2, 2, 4, add]);
+    return {
       cat: "Matematika",
-      q: "Ketma-ketlikdagi keyingi sonni toping:  2, 6, 12, 20, 30, ?",
-      options: ["38", "40", "42", "44"],
-      answer: 2,
-      explain: "Farqlar har safar +2 ga ortadi: +4, +6, +8, +10, +12 → 30 + 12 = 42.",
-    },
+      q: `Qonuniyatni toping va keyingi sonni belgilang:  ${s0}, ${s1}, ${s2}, ${s3}, ${s4}, ?`,
+      options,
+      answer,
+      explain: `Amallar navbatlashib keladi: +${add}, ×2, +${add}, ×2, +${add} → ${s4} + ${add} = ${ans}.`,
+    };
+  }
+
+  function genArrowRotationSvgQ() {
+    const dirs = [
+      { label: "Yuqoriga (↑)", path: "M38 56V26M38 26L26 38M38 26L50 38" },
+      { label: "O'ngga (→)", path: "M24 42H54M54 42L42 30M54 42L42 54" },
+      { label: "Pastga (↓)", path: "M38 28V58M38 58L26 46M38 58L50 46" },
+      { label: "Chapga (←)", path: "M52 42H22M22 42L34 30M22 42L34 54" },
+    ];
+    const startIdx = randInt(0, 3);
+    const step = Math.random() < 0.5 ? 1 : 3; // 1 = soat strelkasi bo'ylab, 3 = qarshi
+    const seqIdx = [0, 1, 2, 3].map((k) => (startIdx + k * step) % 4);
+    const strokes = ["#38bdf8", "#a78bfa", "#34d399"];
+    const boxes = [0, 1, 2]
+      .map((i) => {
+        const x = 4 + i * 92;
+        return `<g transform="translate(${x},0)"><rect x="0" y="8" width="68" height="68" rx="14" fill="#13234a" stroke="${strokes[i]}" stroke-width="2"/><path d="${dirs[seqIdx[i]].path}" stroke="${strokes[i]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      })
+      .join("");
+    const visual = `<svg width="360" height="84" viewBox="0 0 360 84" fill="none">${boxes}<rect x="280" y="8" width="68" height="68" rx="14" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="314" y="51" text-anchor="middle" fill="#fbbf24" font-size="28" font-weight="800">?</text></svg>`;
+    const dirName = step === 1 ? "soat strelkasi bo'ylab 90°" : "soat strelkasiga qarshi 90°";
+    return shuffleQuestionOptions({
+      cat: "Fazoviy fikrlash",
+      q: "Shakllar qonuniyatini aniqlang: 4-katakda strelka qaysi tomonga qaragan bo'ladi?",
+      visual,
+      options: dirs.map((d) => d.label),
+      answer: seqIdx[3],
+      explain: `Strelka har qadamda ${dirName} buriladi. Demak 4-katakda ${dirs[seqIdx[3]].label} bo'ladi.`,
+    });
+  }
+
+  function genMatrixSvgQ() {
+    const mode = randInt(0, 1); // 0: a+b=c, 1: a+b+k=c
+    const k = mode === 0 ? 0 : randInt(1, 3);
+    const rows = [0, 1, 2].map((r) => {
+      const a = randInt(2, 7) + r * 2;
+      const b = randInt(3, 9) + r * 2;
+      return [a, b, a + b + k];
+    });
+    const ans = rows[2][2];
+    const cells = rows
+      .map((row, r) =>
+        row
+          .map((val, c) => {
+            const x = 6 + c * 81;
+            const y = 6 + r * 57;
+            if (r === 2 && c === 2) {
+              return `<rect x="${x}" y="${y}" width="72" height="48" rx="10" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="6 4"/><text x="${x + 36}" y="${y + 31}" text-anchor="middle" fill="#fbbf24" font-size="22" font-weight="800">?</text>`;
+            }
+            const isRes = c === 2;
+            return `<rect x="${x}" y="${y}" width="72" height="48" rx="10" fill="${isRes ? "#1b2d5b" : "#13234a"}" stroke="${isRes ? "#34d399" : "#38bdf8"}" stroke-width="1.8"/><text x="${x + 36}" y="${y + 31}" text-anchor="middle" fill="${isRes ? "#6ee7b7" : "#ffffff"}" font-size="20" font-weight="800">${val}</text>`;
+          })
+          .join("")
+      )
+      .join("");
+    const visual = `<svg width="246" height="174" viewBox="0 0 246 174" fill="none">${cells}</svg>`;
+    const { options, answer } = makeNumericOptions(ans, [-3, -1, 1, 2, 4]);
+    return {
+      cat: "Fazoviy fikrlash",
+      q: "Sonlar jadvalidagi qonuniyatni toping: so'roq (?) o'rnida qaysi son bo'lishi kerak?",
+      visual,
+      options,
+      answer,
+      explain: k === 0
+        ? `Har bir qatorda 1-son + 2-son = 3-son: ${rows[2][0]} + ${rows[2][1]} = ${ans}.`
+        : `Har bir qatorda 1-son + 2-son + ${k} = 3-son: ${rows[2][0]} + ${rows[2][1]} + ${k} = ${ans}.`,
+    };
+  }
+
+  function genDotsSvgQ() {
+    const isDouble = Math.random() < 0.5;
+    const counts = isDouble ? [1, 2, 4, 8] : (() => {
+      const s = randInt(1, 3);
+      const d = randInt(2, 3);
+      return [s, s + d, s + 2 * d, s + 3 * d];
+    })();
+    const ans = counts[3];
+    const strokes = ["#38bdf8", "#a78bfa", "#34d399"];
+    const renderDots = (cx, n, color) => {
+      const coords = [];
+      if (n === 1) coords.push([0, 0]);
+      else {
+        const rad = n <= 3 ? 12 : 15;
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+          coords.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+        }
+      }
+      return coords.map(([dx, dy]) => `<circle cx="${(cx + dx).toFixed(1)}" cy="${(42 + dy).toFixed(1)}" r="4.5" fill="${color}"/>`).join("");
+    };
+    const circles = [0, 1, 2]
+      .map((i) => {
+        const cx = 40 + i * 92;
+        return `<circle cx="${cx}" cy="42" r="32" fill="#13234a" stroke="${strokes[i]}" stroke-width="2"/>${renderDots(cx, counts[i], strokes[i])}`;
+      })
+      .join("");
+    const visual = `<svg width="360" height="84" viewBox="0 0 360 84" fill="none">${circles}<circle cx="316" cy="42" r="32" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="316" y="51" text-anchor="middle" fill="#fbbf24" font-size="28" font-weight="800">?</text></svg>`;
+    const { options, answer } = makeNumericOptions(ans, [-2, -1, 1, 2, 3]);
+    return {
+      cat: "Fazoviy fikrlash",
+      q: "Doiralar ichidagi nuqtalar soni qonuniyatini toping: 4-doirada nechta nuqta bo'ladi?",
+      visual,
+      options: options.map((o) => `${o} ta nuqta`),
+      answer,
+      explain: isDouble
+        ? `Har bir doirada nuqtalar soni 2 barobar ortadi: 1 → 2 → 4 → 8 ta nuqta.`
+        : `Har bir doirada nuqtalar soni +${counts[1] - counts[0]} ga ortadi: ${counts[0]} → ${counts[1]} → ${counts[2]} → ${ans} ta nuqta.`,
+    };
+  }
+
+  function genCipherQ() {
+    const words = ["KOD", "BIL", "ILM", "FAN", "NUR", "TONG", "YURT", "OLIM", "ZAFAR", "MAKTAB"];
+    const word = words[randInt(0, words.length - 1)];
+    const shift = randInt(1, 3);
+    const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const enc = (w, sh) =>
+      w
+        .split("")
+        .map((ch) => alpha[(alpha.indexOf(ch) + sh) % 26])
+        .join("");
+    const correct = enc(word, shift);
+    const d1 = enc(word, shift + 1);
+    const d2 = enc(word, shift === 1 ? 3 : shift - 1);
+    const d3 = correct.slice(0, -1) + alpha[(alpha.indexOf(correct[correct.length - 1]) + 1) % 26];
+    const ex1 = `A → ${alpha[shift]}`;
+    const ex2 = `B → ${alpha[1 + shift]}`;
+    return shuffleQuestionOptions({
+      cat: "Tahlil",
+      q: `Shifrlash qoidasiga ko'ra ${ex1}, ${ex2} bo'lsa, «${word}» so'zi qanday yoziladi?`,
+      options: [correct, d1, d2, d3],
+      answer: 0,
+      explain: `Har bir harf lotin alifbosida +${shift} ta oldinga siljiydi: ${word} → ${correct}.`,
+    });
+  }
+
+  // 24 ta saralangan o'zbekcha mantiq, tahlil va matematika IQ savollari banki
+  const IQ_STATIC_BANK = [
     {
-      cat: "Mantiq",
+      id: "b1", cat: "Mantiq",
       q: "5 ta dastgoh 5 daqiqada 5 ta detal tayyorlaydi. 100 ta dastgoh 100 ta detalni necha daqiqada tayyorlaydi?",
       options: ["1 daqiqada", "5 daqiqada", "20 daqiqada", "100 daqiqada"],
       answer: 1,
-      explain: "1 ta dastgoh 1 ta detalni 5 daqiqada tayyorlaydi. 100 ta dastgoh parallel ishlaganda ham 5 daqiqa ketadi.",
+      explain: "1 ta dastgoh 1 ta detalni 5 daqiqada tayyorlaydi. 100 ta dastgoh bir vaqtda ishlaganda ham 5 daqiqa ketadi.",
     },
     {
-      cat: "Fazoviy fikrlash",
-      q: "Shakllar qonuniyatini toping: 4-katakda strelka qaysi tomonga qaragan bo'ladi?",
-      visual: `<svg width="360" height="84" viewBox="0 0 360 84" fill="none">
-        <rect x="4" y="8" width="68" height="68" rx="14" fill="#13234a" stroke="#38bdf8" stroke-width="2"/>
-        <path d="M38 56V26M38 26L26 38M38 26L50 38" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="96" y="8" width="68" height="68" rx="14" fill="#13234a" stroke="#8b5cf6" stroke-width="2"/>
-        <path d="M116 42H146M146 42L134 30M146 42L134 54" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="188" y="8" width="68" height="68" rx="14" fill="#13234a" stroke="#10b981" stroke-width="2"/>
-        <path d="M222 28V58M222 58L210 46M222 58L234 46" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="280" y="8" width="68" height="68" rx="14" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/>
-        <text x="314" y="51" text-anchor="middle" fill="#fbbf24" font-size="28" font-weight="800">?</text>
-      </svg>`,
-      options: ["Yuqoriga (↑)", "O'ngga (→)", "Pastga (↓)", "Chapga (←)"],
-      answer: 3,
-      explain: "Strelka har qadamda soat strelkasi bo'ylab 90° buriladi: Yuqori → O'ng → Past → Chap (←).",
-    },
-    {
-      cat: "Tahlil",
+      id: "b2", cat: "Tahlil",
       q: "Mantiqiy juftlikni to'ldiring:   Kitob : Kutubxona  ::  Rasm : ?",
       options: ["Qalam", "Galereya", "Bo'yoq", "Ramka"],
       answer: 1,
-      explain: "Kitoblar saqlanadigan va namoyish etiladigan joy — Kutubxona; rasmlar joyi — Galereya.",
+      explain: "Kitoblar saqlanadigan joy — Kutubxona; rasmlar namoyish qilinadigan joy — Galereya.",
     },
     {
-      cat: "Matematika",
-      q: "Qatorning keyingi sonini toping:  3, 5, 9, 17, 33, ?",
-      options: ["55", "63", "65", "67"],
-      answer: 2,
-      explain: "Har bir son 2 ga ko'paytirilib 1 ayriladi (yoki farqlar 2, 4, 8, 16, 32): 33 + 32 = 65.",
-    },
-    {
-      cat: "Mantiq",
+      id: "b3", cat: "Mantiq",
       q: "Akasi 16 yoshda, singlisi esa undan 4 barobar kichik. Akasi singlisidan 2 barobar katta bo'lganda, akasi necha yoshda bo'ladi?",
       options: ["20 yoshda", "22 yoshda", "24 yoshda", "28 yoshda"],
       answer: 2,
-      explain: "Singlisi hozir 16 ÷ 4 = 4 yoshda. Yosh farqi 12 yil. Farq 12 yil bo'lganda 2 barobar katta bo'lishi uchun singlisi 12, akasi 24 yoshda bo'ladi.",
+      explain: "Singlisi 4 yoshda, yosh farqi 12 yil. Akasi 2 barobar katta bo'lganda singlisi 12, akasi 24 yoshda bo'ladi.",
     },
     {
-      cat: "Fazoviy fikrlash",
-      q: "Nuqtalar soni qonuniyatini toping: 4-doirada nechta nuqta bo'lishi kerak?",
-      visual: `<svg width="360" height="84" viewBox="0 0 360 84" fill="none">
-        <circle cx="40" cy="42" r="32" fill="#13234a" stroke="#38bdf8" stroke-width="2"/>
-        <circle cx="40" cy="42" r="6" fill="#38bdf8"/>
-        <circle cx="132" cy="42" r="32" fill="#13234a" stroke="#8b5cf6" stroke-width="2"/>
-        <circle cx="122" cy="42" r="5" fill="#a78bfa"/><circle cx="142" cy="42" r="5" fill="#a78bfa"/>
-        <circle cx="224" cy="42" r="32" fill="#13234a" stroke="#10b981" stroke-width="2"/>
-        <circle cx="212" cy="32" r="5" fill="#34d399"/><circle cx="236" cy="32" r="5" fill="#34d399"/>
-        <circle cx="212" cy="52" r="5" fill="#34d399"/><circle cx="236" cy="52" r="5" fill="#34d399"/>
-        <circle cx="316" cy="42" r="32" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/>
-        <text x="316" y="51" text-anchor="middle" fill="#fbbf24" font-size="28" font-weight="800">?</text>
-      </svg>`,
-      options: ["6 ta nuqta", "8 ta nuqta", "9 ta nuqta", "10 ta nuqta"],
-      answer: 1,
-      explain: "Har qadamda nuqtalar soni 2 barobar ortadi: 1 → 2 → 4 → 8 ta nuqta.",
-    },
-    {
-      cat: "Tahlil",
-      q: "Agar harflar shifrlanganda A → C, B → D, C → E bo'lsa, «KOD» so'zi qanday yoziladi?",
-      options: ["LPE", "MQF", "NQF", "MPF"],
-      answer: 1,
-      explain: "Har bir harf alifboda 2 ta oldinga siljiydi: K→M, O→Q, D→F → MQF.",
-    },
-    {
-      cat: "Mantiq",
-      q: "Barcha atirgullar guldir. Ba'zi gullar tez so'liydi. Quyidagi xulosalardan qaysi biri ANIQ to'g'ri?",
-      options: [
-        "Barcha atirgullar tez so'liydi",
-        "Hech bir atirgul tez so'limaydi",
-        "Ba'zi atirgullar tez so'lishi mumkin",
-        "Barcha gullar atirguldir",
-      ],
+      id: "b4", cat: "Mantiq",
+      q: "Barcha atirgullar guldir. Ba'zi gullar tez so'liydi. Qaysi xulosa ANIQ to'g'ri?",
+      options: ["Barcha atirgullar tez so'liydi", "Hech bir atirgul tez so'limaydi", "Ba'zi atirgullar tez so'lishi mumkin", "Barcha gullar atirguldir"],
       answer: 2,
-      explain: "Faqat «ba'zi gullar» deyilgani uchun atirgullarning hammasi ham emas, balki ba'zilari tez so'lishi mumkin degan ehtimol to'g'ri.",
+      explain: "«Ba'zi gullar» deyilgani uchun atirgullarning hammasi emas, balki ba'zilari tez so'lishi mumkin.",
     },
     {
-      cat: "Matematika",
-      q: "Fibonachchi ketma-ketligini davom ettiring:  1, 1, 2, 3, 5, 8, 13, ?",
-      options: ["19", "20", "21", "23"],
-      answer: 2,
-      explain: "Har bir son o'zidan oldingi ikkita sonning yig'indisiga teng: 8 + 13 = 21.",
-    },
-    {
-      cat: "Fazoviy fikrlash",
-      q: "Jadvaldagi 9-katakda qaysi son bo'lishi kerak?",
-      visual: `<svg width="246" height="174" viewBox="0 0 246 174" fill="none">
-        <rect x="6" y="6" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="42" y="37" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">2</text>
-        <rect x="87" y="6" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="123" y="37" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">5</text>
-        <rect x="168" y="6" width="72" height="48" rx="10" fill="#1b2d5b" stroke="#34d399" stroke-width="1.8"/><text x="204" y="37" text-anchor="middle" fill="#6ee7b7" font-size="20" font-weight="800">7</text>
-        <rect x="6" y="63" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="42" y="94" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">4</text>
-        <rect x="87" y="63" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="123" y="94" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">9</text>
-        <rect x="168" y="63" width="72" height="48" rx="10" fill="#1b2d5b" stroke="#34d399" stroke-width="1.8"/><text x="204" y="94" text-anchor="middle" fill="#6ee7b7" font-size="20" font-weight="800">13</text>
-        <rect x="6" y="120" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="42" y="151" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">6</text>
-        <rect x="87" y="120" width="72" height="48" rx="10" fill="#13234a" stroke="#38bdf8" stroke-width="1.8"/><text x="123" y="151" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">11</text>
-        <rect x="168" y="120" width="72" height="48" rx="10" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="6 4"/><text x="204" y="151" text-anchor="middle" fill="#fbbf24" font-size="22" font-weight="800">?</text>
-      </svg>`,
-      options: ["15", "16", "17", "19"],
-      answer: 2,
-      explain: "Har bir qatorda 1-son + 2-son = 3-son: 2+5=7, 4+9=13, 6+11=17.",
-    },
-    {
-      cat: "Tahlil",
+      id: "b5", cat: "Tahlil",
       q: "Qaysi so'z mantiqan qolgan uchitasiga mos kelmaydi (ortiqcha)?",
       options: ["Uchburchak", "Kvadrat", "Doira", "Kub"],
       answer: 3,
       explain: "Uchburchak, kvadrat va doira — tekis (2D) shakllar; Kub esa fazoviy (3D) jismdir.",
     },
+    {
+      id: "b6", cat: "Matematika",
+      q: "Soat 3:15 bo'lganda soat va minut millari orasidagi burchak necha gradus bo'ladi?",
+      options: ["0°", "7.5°", "15°", "22.5°"],
+      answer: 1,
+      explain: "Minut mili 3 da (90°), soat mili esa 15 daqiqada 3 dan 7.5° oldinga siljiydi (97.5°). Farq: 7.5°.",
+    },
+    {
+      id: "b7", cat: "Mantiq",
+      q: "Yugurish musobaqasida siz 2-o'rindagi sportchini quvib o'tdingiz. Hozir nechanchi o'rindasiz?",
+      options: ["1-o'rinda", "2-o'rinda", "3-o'rinda", "4-o'rinda"],
+      answer: 1,
+      explain: "2-o'rindagi sportchini quvib o'tsangiz, uning o'rnini egallaysiz — ya'ni 2-o'rinda bo'lasiz!",
+    },
+    {
+      id: "b8", cat: "Mantiq",
+      q: "Ko'lda nilufar bargi har kuni 2 barobar kattalashadi. 48 kunda butun ko'lni qoplasa, ko'lning yarmi necha kunda qoplangan?",
+      options: ["24 kunda", "36 kunda", "46 kunda", "47 kunda"],
+      answer: 3,
+      explain: "Har kuni 2 barobar ko'paygani uchun 48-kundan 1 kun oldin — 47-kunda ko'lning roppa-rosa yarmi qoplangan.",
+    },
+    {
+      id: "b9", cat: "Tahlil",
+      q: "Mantiqiy bog'liqlikni toping:   Termometr : Harorat  ::  Spidometr : ?",
+      options: ["Masofa", "Tezlik", "Vaqt", "Og'irlik"],
+      answer: 1,
+      explain: "Termometr haroratni, spidometr esa harakat tezligini o'lchaydi.",
+    },
+    {
+      id: "b10", cat: "Matematika",
+      q: "Daftar va ruchka birgalikda 11 000 so'm turadi. Daftar ruchkadan 10 000 so'm qimmat. Ruchka necha so'm?",
+      options: ["1 000 so'm", "500 so'm", "1 500 so'm", "2 000 so'm"],
+      answer: 1,
+      explain: "Ruchka x bo'lsa, daftar x + 10 000. 2x + 10 000 = 11 000 → 2x = 1 000 → x = 500 so'm.",
+    },
+    {
+      id: "b11", cat: "Mantiq",
+      q: "Sardor Alidan baland, lekin Bekzoddan past. Aziz esa Alidan past. Eng baland kim?",
+      options: ["Sardor", "Ali", "Bekzod", "Aziz"],
+      answer: 2,
+      explain: "Tartib: Bekzod > Sardor > Ali > Aziz. Demak eng balandi — Bekzod.",
+    },
+    {
+      id: "b12", cat: "Tahlil",
+      q: "Qaysi biri qolganlaridan mantiqan farq qiladi?",
+      options: ["Toshkent", "Nukus", "Samarqand", "Amudaryo"],
+      answer: 3,
+      explain: "Toshkent, Nukus va Samarqand — shaharlar; Amudaryo esa daryo nomidir.",
+    },
+    {
+      id: "b13", cat: "Matematika",
+      q: "3 ta mushuk 3 daqiqada 3 ta sichqon tutsa, 1 ta mushuk 100 ta sichqonni necha daqiqada tutadi?",
+      options: ["100 daqiqada", "300 daqiqada", "33 daqiqada", "90 daqiqada"],
+      answer: 1,
+      explain: "1 ta mushuk 1 ta sichqonni 3 daqiqada tutadi, demak 100 ta sichqon uchun 100 × 3 = 300 daqiqa kerak.",
+    },
+    {
+      id: "b14", cat: "Mantiq",
+      q: "Agar ertadan keyingi kun Payshanba bo'lsa, kecha haftaning qaysi kuni edi?",
+      options: ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba"],
+      answer: 1,
+      explain: "Ertadan keyin Payshanba → ertaga Chorshanba → bugun Seshanba → kecha Dushanba edi.",
+    },
+    {
+      id: "b15", cat: "Tahlil",
+      q: "Juftlikni to'ldiring:   Shifokor : Stetoskop  ::  Astronom : ?",
+      options: ["Mikroskop", "Teleskop", "Kompas", "Barometr"],
+      answer: 1,
+      explain: "Shifokorning asosiy asbobi stetoskop bo'lsa, astronomniki osmon jismlarini kuzatuvchi teleskopdir.",
+    },
+    {
+      id: "b16", cat: "Matematika",
+      q: "1 dan 100 gacha bo'lgan barcha natural sonlar yig'indisi nechaga teng?",
+      options: ["4950", "5000", "5050", "5100"],
+      answer: 2,
+      explain: "Gauss formulasi: n·(n+1)/2 = 100 × 101 / 2 = 5050.",
+    },
+    {
+      id: "b17", cat: "Mantiq",
+      q: "Bir yilda nechta oyda kamida 28 kun bor?",
+      options: ["1 ta oyda", "4 ta oyda", "11 ta oyda", "Barcha 12 oyda"],
+      answer: 3,
+      explain: "Har bir oyda (hatto fevralda ham!) kamida 28 kun mavjud — demak barcha 12 oyda!",
+    },
+    {
+      id: "b18", cat: "Tahlil",
+      q: "Qaysi sayyora ro'yxatda ortiqcha (mantiqan mos emas)?",
+      options: ["Yer", "Mars", "Oy", "Yupiter"],
+      answer: 2,
+      explain: "Yer, Mars va Yupiter — sayyoralar; Oy esa Yerning tabiiy yo'ldoshidir.",
+    },
+    {
+      id: "b19", cat: "Matematika",
+      q: "To'g'ri to'rtburchakning bo'yi 2 barobar, eni ham 2 barobar oshirilsa, uning yuzi necha barobar ortadi?",
+      options: ["2 barobar", "3 barobar", "4 barobar", "6 barobar"],
+      answer: 2,
+      explain: "Yuz = bo'y × eni. (2a) × (2b) = 4ab, ya'ni yuz 4 barobar ortadi.",
+    },
+    {
+      id: "b20", cat: "Mantiq",
+      q: "Ota 36 yoshda, o'g'li 6 yoshda. Necha yildan keyin ota o'g'lidan roppa-rosa 4 barobar katta bo'ladi?",
+      options: ["2 yildan keyin", "4 yildan keyin", "6 yildan keyin", "8 yildan keyin"],
+      answer: 1,
+      explain: "36 + x = 4(6 + x) → 36 + x = 24 + 4x → 3x = 12 → x = 4 yildan keyin (ota 40, o'g'il 10).",
+    },
+    {
+      id: "b21", cat: "Tahlil",
+      q: "Mantiqiy bog'liqlik:   Urug' : Daraxt  ::  Tuxum : ?",
+      options: ["Uy", "Qush", "Barg", "Suv"],
+      answer: 1,
+      explain: "Urug'dan daraxt o'sib chiqqanidek, tuxumdan qush paydo bo'ladi.",
+    },
+    {
+      id: "b22", cat: "Matematika",
+      q: "Sinfda 30 ta o'quvchi bor. 20 tasi futbol, 15 tasi shaxmat o'ynaydi. Har bir o'quvchi kamida bitta o'yin o'ynasa, ikkalasini ham o'ynaydiganlar nechta?",
+      options: ["3 ta", "5 ta", "10 ta", "15 ta"],
+      answer: 1,
+      explain: "20 + 15 - 30 = 5 nafar o'quvchi ham futbol, ham shaxmat o'ynaydi.",
+    },
+    {
+      id: "b23", cat: "Mantiq",
+      q: "Qorong'i xonada 1 ta gugurt cho'pingiz bor. Xonada sham, kerosin lampa va pechka turibdi. Avval nimani yoqasiz?",
+      options: ["Shamni", "Kerosin lampani", "Pechkani", "Gugurt cho'pini"],
+      answer: 3,
+      explain: "Boshqa narsalarni yoqishdan oldin albatta gugurt cho'pining o'zini yoqishingiz kerak!",
+    },
+    {
+      id: "b24", cat: "Tahlil",
+      q: "Qaysi fan aniq fanlar guruhiga kirmaydi?",
+      options: ["Algebra", "Geometriya", "Fizika", "Adabiyot"],
+      answer: 3,
+      explain: "Algebra, geometriya va fizika aniq/tabiiy fanlar; Adabiyot esa gumanitar fandir.",
+    },
   ];
+
+  function buildDynamicIqSession() {
+    // 1) Oldingi urinishda tushgan bank savollarini takrorlamaslik
+    let seen = [];
+    try { seen = JSON.parse(sessionStorage.getItem(IQ_SEEN_KEY) || "[]"); } catch { seen = []; }
+    let freshPool = IQ_STATIC_BANK.filter((item) => !seen.includes(item.id));
+    if (freshPool.length < 7) {
+      seen = [];
+      freshPool = IQ_STATIC_BANK.slice();
+    }
+    const pickedStatic = shuffleArr(freshPool).slice(0, 7).map(shuffleQuestionOptions);
+    const nextSeen = [...seen, ...pickedStatic.map((x) => x.id)];
+    try { sessionStorage.setItem(IQ_SEEN_KEY, JSON.stringify(nextSeen)); } catch { /* ignore */ }
+
+    // 2) 5 ta har safar yangidan generatsiya qilingan dinamik savol
+    const generated = [
+      genNumberSequenceQ(),
+      genArrowRotationSvgQ(),
+      genMatrixSvgQ(),
+      genDotsSvgQ(),
+      genCipherQ(),
+    ];
+
+    // 3) Hammasini aralashtirib 12 ta noyob savol qaytarish
+    return shuffleArr([...pickedStatic, ...generated]);
+  }
 
   const iqState = {
     running: false,
     userName: "",
+    questions: [],
     index: 0,
     answers: [],
     secondsLeft: 600,
@@ -4159,11 +4478,12 @@
   }
 
   function renderIqQuestion() {
-    const item = IQ_QUESTIONS[iqState.index];
+    const item = iqState.questions[iqState.index];
     if (!item) return;
-    document.getElementById("iq-q-counter").textContent = `Savol ${iqState.index + 1} / ${IQ_QUESTIONS.length}`;
+    const total = iqState.questions.length;
+    document.getElementById("iq-q-counter").textContent = `Savol ${iqState.index + 1} / ${total}`;
     document.getElementById("iq-q-category").textContent = item.cat;
-    document.getElementById("iq-progress-fill").style.width = `${Math.round(((iqState.index + 1) / IQ_QUESTIONS.length) * 100)}%`;
+    document.getElementById("iq-progress-fill").style.width = `${Math.round(((iqState.index + 1) / total) * 100)}%`;
 
     const vis = document.getElementById("iq-q-visual");
     if (item.visual) {
@@ -4195,7 +4515,7 @@
     const nextBtn = document.getElementById("iq-next-btn");
     const finBtn = document.getElementById("iq-finish-btn");
     if (prevBtn) prevBtn.disabled = iqState.index === 0;
-    const isLast = iqState.index === IQ_QUESTIONS.length - 1;
+    const isLast = iqState.index === total - 1;
     nextBtn?.classList.toggle("hidden", isLast);
     finBtn?.classList.toggle("hidden", !isLast);
     if (currentScript === "reformed") scheduleScriptRefresh();
@@ -4223,12 +4543,14 @@
       iqState.timerId = null;
     }
     iqState.running = false;
+    const qs = iqState.questions;
+    const total = qs.length || 12;
 
     const elapsedSec = Math.max(1, Math.round((Date.now() - iqState.startTimeMs) / 1000));
     let correctCount = 0;
     const catTotals = {};
     const catCorrect = {};
-    IQ_QUESTIONS.forEach((q, idx) => {
+    qs.forEach((q, idx) => {
       catTotals[q.cat] = (catTotals[q.cat] || 0) + 1;
       catCorrect[q.cat] = catCorrect[q.cat] || 0;
       if (iqState.answers[idx] === q.answer) {
@@ -4237,8 +4559,7 @@
       }
     });
 
-    // IQ ballini hisoblash (80–145 oralig'ida, to'g'ri javob + tezkorlik bonusi)
-    const baseIq = 80 + Math.round((correctCount / IQ_QUESTIONS.length) * 58);
+    const baseIq = 80 + Math.round((correctCount / total) * 58);
     const speedBonus = correctCount >= 8 && elapsedSec <= 300 ? 7 : correctCount >= 6 && elapsedSec <= 420 ? 4 : 0;
     const iqScore = Math.min(145, baseIq + speedBonus);
 
@@ -4255,7 +4576,6 @@
       levelDesc = "Barakalla! Mustahkam mantiqiy fikrlashingiz bor. Yana biroz mashq qilsangiz, eng yuqori pog'onaga chiqasiz.";
     }
 
-    // Eng yaxshi natijani saqlash
     try {
       const prev = JSON.parse(localStorage.getItem(IQ_BEST_KEY) || "null");
       if (!prev || iqScore > prev.iq) {
@@ -4274,8 +4594,8 @@
     const mm = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
     const ss = String(elapsedSec % 60).padStart(2, "0");
     document.getElementById("iq-summary-stats").innerHTML = `
-      <div class="iq-meta-box"><strong>${correctCount} / ${IQ_QUESTIONS.length}</strong><span>To'g'ri javoblar</span></div>
-      <div class="iq-meta-box"><strong>${Math.round((correctCount / IQ_QUESTIONS.length) * 100)}%</strong><span>Aniqlik darajasi</span></div>
+      <div class="iq-meta-box"><strong>${correctCount} / ${total}</strong><span>To'g'ri javoblar</span></div>
+      <div class="iq-meta-box"><strong>${Math.round((correctCount / total) * 100)}%</strong><span>Aniqlik darajasi</span></div>
       <div class="iq-meta-box"><strong>${mm}:${ss}</strong><span>Sarflangan vaqt</span></div>`;
 
     document.getElementById("iq-breakdown").innerHTML = Object.keys(catTotals)
@@ -4289,25 +4609,27 @@
       })
       .join("");
 
-    // Javoblar tahlili
     const revEl = document.getElementById("iq-review-list");
     revEl.classList.add("hidden");
-    revEl.innerHTML = IQ_QUESTIONS.map((q, idx) => {
-      const userAns = iqState.answers[idx];
-      const ok = userAns === q.answer;
-      const userLabel = userAns !== undefined ? q.options[userAns] : "Belgilangan emas";
-      return `
-      <div class="iq-review-item ${ok ? "" : "is-wrong"}">
-        <strong>${idx + 1}. ${esc(q.q)}</strong>
-        <div class="iq-review-meta">
-          Sizning javobingiz: <span style="color:${ok ? "#34d399" : "#fb7185"};font-weight:700;">${esc(userLabel)} ${ok ? "✓" : "✗"}</span>
-          ${!ok ? ` • To'g'ri javob: <span style="color:#34d399;font-weight:700;">${esc(q.options[q.answer])}</span>` : ""}<br/>
-          Izoh: ${esc(q.explain)}
-        </div>
-      </div>`;
-    }).join("");
+    const revBtn = document.getElementById("iq-toggle-review-btn");
+    if (revBtn) revBtn.textContent = "Javoblar tahlilini ko'rish";
+    revEl.innerHTML = qs
+      .map((q, idx) => {
+        const userAns = iqState.answers[idx];
+        const ok = userAns === q.answer;
+        const userLabel = userAns !== undefined ? q.options[userAns] : "Belgilangan emas";
+        return `
+        <div class="iq-review-item ${ok ? "" : "is-wrong"}">
+          <strong>${idx + 1}. ${esc(q.q)}</strong>
+          <div class="iq-review-meta">
+            Sizning javobingiz: <span style="color:${ok ? "#34d399" : "#fb7185"};font-weight:700;">${esc(userLabel)} ${ok ? "✓" : "✗"}</span>
+            ${!ok ? ` • To'g'ri javob: <span style="color:#34d399;font-weight:700;">${esc(q.options[q.answer])}</span>` : ""}<br/>
+            Izoh: ${esc(q.explain)}
+          </div>
+        </div>`;
+      })
+      .join("");
 
-    // Doiraviy IQ indikator animatsiyasi
     const circle = document.getElementById("iq-gauge-progress");
     const scoreEl = document.getElementById("iq-score-num");
     const circum = 477.5;
@@ -4326,14 +4648,15 @@
       if (scoreEl) scoreEl.textContent = String(curVal);
     }, 30);
 
-    iqState.lastResultText = `Maktab 49 IQ Testi natijam${iqState.userName ? ` (${iqState.userName})` : ""}: ${iqScore} IQ — ${levelTitle} (${correctCount}/${IQ_QUESTIONS.length} to'g'ri, vaqt: ${mm}:${ss})`;
+    iqState.lastResultText = `Maktab 49 IQ Testi natijam${iqState.userName ? ` (${iqState.userName})` : ""}: ${iqScore} IQ — ${levelTitle} (${correctCount}/${total} to'g'ri, vaqt: ${mm}:${ss})`;
     launchIqConfetti();
     renderIqBestBanner();
     if (currentScript === "reformed") scheduleScriptRefresh();
   }
 
-  document.getElementById("iq-start-btn")?.addEventListener("click", () => {
-    iqState.userName = (document.getElementById("iq-user-name")?.value || "").trim();
+  function startNewIqAttempt() {
+    iqState.userName = (document.getElementById("iq-user-name")?.value || iqState.userName || "").trim();
+    iqState.questions = buildDynamicIqSession();
     iqState.running = true;
     iqState.index = 0;
     iqState.answers = [];
@@ -4350,20 +4673,17 @@
       updateIqTimerDisplay();
       if (iqState.secondsLeft <= 0) finishIqTest();
     }, 1000);
-  });
+  }
 
+  document.getElementById("iq-start-btn")?.addEventListener("click", startNewIqAttempt);
   document.getElementById("iq-prev-btn")?.addEventListener("click", () => {
     if (iqState.index > 0) { iqState.index--; renderIqQuestion(); }
   });
   document.getElementById("iq-next-btn")?.addEventListener("click", () => {
-    if (iqState.index < IQ_QUESTIONS.length - 1) { iqState.index++; renderIqQuestion(); }
+    if (iqState.index < iqState.questions.length - 1) { iqState.index++; renderIqQuestion(); }
   });
   document.getElementById("iq-finish-btn")?.addEventListener("click", finishIqTest);
-  document.getElementById("iq-retry-btn")?.addEventListener("click", () => {
-    document.getElementById("iq-result-screen").classList.add("hidden");
-    document.getElementById("iq-start-screen").classList.remove("hidden");
-    renderIqBestBanner();
-  });
+  document.getElementById("iq-retry-btn")?.addEventListener("click", startNewIqAttempt);
   document.getElementById("iq-toggle-review-btn")?.addEventListener("click", (e) => {
     const rev = document.getElementById("iq-review-list");
     const isHidden = rev.classList.toggle("hidden");

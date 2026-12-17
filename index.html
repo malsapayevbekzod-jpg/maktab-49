@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body>
   <!-- Jonli interaktiv zarralar va aurora harakatlanuvchi fon -->
@@ -291,11 +291,23 @@
 
         <!-- ========== SAHIFA 1: BOSH SAHIFA ========== -->
         <section id="page-home" class="page-section active">
-          <!-- Hero karta: Maktab old tomon ko'rinishi -->
+          <!-- Hero karta: Maktab old tomon ko'rinishi (to'liq va kattalashtirilgan rasm) -->
           <div class="hero-card">
             <div class="hero-media">
-              <img data-auth-src="entrance.jpg" alt="49-sonli maktab old tomon ko'rinishi" loading="eager" />
-              <div class="hero-overlay">
+              <img class="hero-bg-blur" data-auth-src="entrance.jpg" alt="" aria-hidden="true" />
+              <img
+                class="hero-main-photo"
+                data-auth-src="entrance.jpg"
+                alt="49-sonli maktab old tomon ko'rinishi"
+                loading="eager"
+                data-lightbox="entrance.jpg"
+                data-caption="49-sonli umumiy o'rta ta'lim maktabi — asosiy kirish ko'rinishi"
+                title="To'liq ekranda kattalashtirib ko'rish uchun bosing"
+              />
+              <span class="hero-zoom-hint">To'liq ko'rish uchun bosing 🔍</span>
+            </div>
+            <div class="hero-title-band">
+              <div>
                 <span class="hero-badge">Tashkil etilgan: 01.09.1988</span>
                 <h1>49-sonli umumiy o'rta ta'lim maktabi</h1>
                 <p>Qoraqalpog'iston Respublikasi, Ellikqal'a tumani, Soribiy OFY</p>
@@ -946,7 +958,7 @@
             <!-- 1) Boshlash ekrani -->
             <article id="iq-start-screen" class="card iq-card iq-start-card">
               <div class="iq-hero-emblem" aria-hidden="true">🧠</div>
-              <span class="iq-top-pill">Maktab 49 Intellektual Sinovi</span>
+              <span class="iq-top-pill">🔄 Har safar yangi savollar • Maktab 49 Intellektual Sinovi</span>
               <h2>Interaktiv IQ Test — Aql-zakovatingizni sinab ko'ring!</h2>
               <p class="iq-intro-text">
                 12 ta mantiqiy, matematik va vizual-fazoviy savoldan iborat tezkor IQ testi. Har bir savolni diqqat bilan yeching va yakunda shaxsiy IQ ballingiz, kuchli tomonlaringiz hamda to'liq tahlilni oling!
@@ -1606,6 +1618,6 @@
 
   <div id="global-toast" class="global-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
