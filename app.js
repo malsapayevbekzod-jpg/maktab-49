@@ -2597,6 +2597,15 @@
     { tokens: ["reimov", "rustam"], photo: "t_reimov_r.jpg", subject: "Boshlang'ich ta'lim o'qituvchisi" },
     { tokens: ["alimov", "elyor"], photo: "t_alimov_e.jpg", subject: "Direktor" },
     { tokens: ["matsapayev", "bekzod"], photo: "t_matsapayev_b.jpg", subject: "Tizim administratori" },
+    { tokens: ["reimova", "gulzira"], photo: "t_reimova_g.jpg", subject: "Boshlang'ich ta'lim o'qituvchisi" },
+    { tokens: ["allabergenova", "nasiba"], photo: "t_allabergenova_n.jpg", subject: "Boshlang'ich ta'lim o'qituvchisi" },
+    { tokens: ["ibragimov", "jurabek"], photo: "t_ibragimov_j.jpg", subject: "O'qituvchi" },
+    { tokens: ["reyimbayeva", "muyassar"], photo: "t_reyimbayeva_m.jpg", subject: "Algebra va Geometriya fani o'qituvchisi" },
+    { tokens: ["jumanazarova", "dinara"], photo: "t_jumanazarova_d.jpg", subject: "Ingliz tili fani o'qituvchisi" },
+    { tokens: ["ruzumbetova", "dilbar"], photo: "t_ruzumbetova_d.jpg", subject: "Ona tili va adabiyot fani o'qituvchisi" },
+    { tokens: ["to'raboyev", "nodirbek"], photo: "t_toraboyev_n.jpg", subject: "Ingliz tili fani o'qituvchisi" },
+    { tokens: ["toraboyev", "nodirbek"], photo: "t_toraboyev_n.jpg", subject: "Ingliz tili fani o'qituvchisi" },
+    { tokens: ["ibragimov", "muslimbek"], photo: "t_ibragimov_mus.jpg", subject: "Rus tili fani o'qituvchisi" },
   ];
 
   const GENERIC_TEACHER_SUBJECTS = new Set([
@@ -2647,7 +2656,7 @@
         const extraClass = p.category === "Direktor" ? "is-director" : p.position.toLowerCase().includes("administrator") ? "is-admin" : "";
         const photoIdx = p.photo ? photoItems.findIndex((item) => item.title === p.full_name) : -1;
         const avatarHtml = p.photo
-          ? `<div class="leader-avatar has-photo" data-lead-photo="${photoIdx}" title="Rasmni kattalashtirib ko'rish"><img src="${esc(p.photo)}" alt="${esc(p.full_name)}" loading="lazy" /></div>`
+          ? `<div class="leader-avatar has-photo" data-lead-photo="${photoIdx}" title="Rasmni kattalashtirib ko'rish"><img src="${esc(p.photo)}?v=20" alt="${esc(p.full_name)}" loading="lazy" /></div>`
           : `<div class="leader-avatar">${esc(getInitials(p.full_name))}</div>`;
         return `
         <article class="leader-card ${extraClass}">
@@ -2748,7 +2757,7 @@
         const photoIdx = t.photo ? photoItems.findIndex((item) => item.image_path === t.photo && item.title === t.full_name) : -1;
         const isGeneric = t.subject.trim().toLowerCase() === "o'qituvchi";
         const avatarBlock = t.photo
-          ? `<div class="teacher-photo-wrap" data-teacher-photo="${photoIdx}" title="Rasmni kattalashtirib ko'rish"><img src="${esc(t.photo)}" alt="${esc(t.full_name)}" loading="lazy" /><span class="teacher-num-badge">${idx + 1}</span></div>`
+          ? `<div class="teacher-photo-wrap" data-teacher-photo="${photoIdx}" title="Rasmni kattalashtirib ko'rish"><img src="${esc(t.photo)}?v=20" alt="${esc(t.full_name)}" loading="lazy" /><span class="teacher-num-badge">${idx + 1}</span></div>`
           : `<div class="teacher-avatar-fallback"><span class="teacher-num-badge">${idx + 1}</span><span>${esc(getInitials(t.full_name))}</span></div>`;
         return `
       <div class="teacher-row ${t.photo ? "has-portrait" : ""}">
