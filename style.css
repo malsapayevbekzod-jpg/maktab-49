@@ -4668,3 +4668,200 @@ body.sidebar-collapsed .sidebar {
   }
   .iq-card { padding: 18px; }
 }
+
+/* ==================== O'QITUVCHILAR VA RAHBARIYAT PORTRET KARTALARI (v18) ==================== */
+.leader-avatar.has-photo {
+  width: 68px;
+  height: 82px;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.48), 0 0 0 3px rgba(56, 189, 248, 0.12);
+  cursor: zoom-in;
+  background: #0f172a;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.leader-avatar.has-photo:hover {
+  transform: translateY(-2px) scale(1.04);
+  border-color: rgba(56, 189, 248, 0.9);
+  box-shadow: 0 12px 28px rgba(56, 189, 248, 0.28);
+}
+
+.leader-avatar.has-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.teachers-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 10px 4px;
+}
+
+.teacher-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.24);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+  flex-wrap: wrap;
+}
+
+.teacher-row:last-child {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.teacher-row:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.42);
+  background: rgba(20, 32, 62, 0.72);
+  box-shadow: 0 14px 32px rgba(2, 6, 23, 0.42);
+}
+
+.teacher-row.has-portrait {
+  border-color: rgba(56, 189, 248, 0.28);
+  background: linear-gradient(135deg, rgba(18, 30, 60, 0.74), rgba(15, 23, 42, 0.62));
+}
+
+.teacher-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.teacher-photo-wrap {
+  position: relative;
+  width: 72px;
+  height: 94px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(56, 189, 248, 0.48);
+  box-shadow: 0 10px 22px rgba(2, 6, 23, 0.45), 0 0 0 3px rgba(56, 189, 248, 0.10);
+  background: #0f172a;
+  cursor: zoom-in;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.teacher-photo-wrap:hover {
+  transform: scale(1.05);
+  border-color: #38bdf8;
+  box-shadow: 0 12px 26px rgba(56, 189, 248, 0.30);
+}
+
+.teacher-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.teacher-avatar-fallback {
+  position: relative;
+  width: 72px;
+  height: 94px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.26), rgba(124, 58, 237, 0.26));
+  border: 1px dashed rgba(148, 163, 184, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #cbd5e1;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+
+.teacher-num-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(11, 16, 38, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+}
+
+.teacher-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.teacher-subject-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  margin-bottom: 6px;
+  max-width: 100%;
+}
+
+.teacher-subject-pill.is-generic {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.teacher-name {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.teacher-meta {
+  font-size: 12.5px;
+  color: var(--text-soft);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+@media (max-width: 960px) {
+  .teachers-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .teacher-row {
+    padding: 12px;
+  }
+  .teacher-photo-wrap,
+  .teacher-avatar-fallback {
+    width: 62px;
+    height: 82px;
+  }
+}

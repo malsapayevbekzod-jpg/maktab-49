@@ -1823,8 +1823,8 @@
   async function loadDashboardData() {
     const data = await apiFetch("/api/dashboard");
     state.school = data.school || {};
-    state.leadership = data.leadership || [];
-    state.teachers = data.teachers || [];
+    state.leadership = (data.leadership || []).map(enrichLeader);
+    state.teachers = (data.teachers || []).map(enrichTeacher);
     state.gallery = data.gallery || [];
     state.events = data.events || [];
     state.announcements = data.announcements || [];
@@ -2566,17 +2566,83 @@
     }
   });
 
-  // ---- 3. Rahbariyat ----
+  // ---- 3. Rahbariyat va O'qituvchilar Portretlari (v18) ----
+  const TEACHER_PORTRAIT_PROFILES = [
+    { tokens: ["matniyazov", "muzaffar"], photo: "t_matniyazov_m.jpg", subject: "O'TIBDO' (Direktor o'rinbosari), O'qituvchi" },
+    { tokens: ["abdraimov"], photo: "t_abduraimov_g.jpg", subject: "MMIBDO' (Direktor o'rinbosari), O'qituvchi" },
+    { tokens: ["abduraimov"], photo: "t_abduraimov_g.jpg", subject: "MMIBDO' (Direktor o'rinbosari), O'qituvchi" },
+    { tokens: ["iskandarov", "xasan"], photo: "t_iskandarov_xas.jpg", subject: "Kimyo fani o'qituvchisi" },
+    { tokens: ["doshanov"], photo: "t_doshanov_n.jpg", subject: "Matematika fani o'qituvchisi" },
+    { tokens: ["do'shanov"], photo: "t_doshanov_n.jpg", subject: "Matematika fani o'qituvchisi" },
+    { tokens: ["ayitbayeva"], photo: "t_ayitbayeva_f.jpg", subject: "Ona tili va adabiyot fani o'qituvchisi" },
+    { tokens: ["nurimova"], photo: "t_nurimova_m.jpg", subject: "Biologiya fani o'qituvchisi" },
+    { tokens: ["yerimbetova"], photo: "t_yerimbetova_n.jpg", subject: "Rus tili fani o'qituvchisi" },
+    { tokens: ["rsnazarova"], photo: "t_rsnazarova_g.jpg", subject: "Qoraqalpoq tili fani o'qituvchisi" },
+    { tokens: ["sherniyazova"], photo: "t_sherniyazova_g.jpg", subject: "Qoraqalpoq tili fani o'qituvchisi" },
+    { tokens: ["atadjanov"], photo: "t_atadjanov_i.jpg", subject: "ChQBT fani o'qituvchisi, Boshqaruv xodimi" },
+    { tokens: ["atajanov"], photo: "t_atadjanov_i.jpg", subject: "ChQBT fani o'qituvchisi, Boshqaruv xodimi" },
+    { tokens: ["kilichev"], photo: "t_kilichev_i.jpg", subject: "Informatika fani o'qituvchisi" },
+    { tokens: ["ayitov", "javlonbek"], photo: "t_ayitov_j.jpg", subject: "Tarix fani o'qituvchisi" },
+    { tokens: ["ayitboyev", "javlonbek"], photo: "t_ayitov_j.jpg", subject: "Tarix fani o'qituvchisi" },
+    { tokens: ["iskandarova", "inabat"], photo: "t_iskandarova_i.jpg", subject: "Huquq fani o'qituvchisi" },
+    { tokens: ["iskandarov", "xusin"], photo: "t_iskandarov_xus.jpg", subject: "Fizika fani o'qituvchisi" },
+    { tokens: ["iskandarov", "mansurbek"], photo: "t_iskandarov_m.jpg", subject: "Jismoniy tarbiya fani o'qituvchisi" },
+  ];
+
+  const GENERIC_TEACHER_SUBJECTS = new Set([
+    "",
+    "o'qituvchi",
+    "direktor o'rinbosari, o'qituvchi",
+    "boshqaruv xodimi, o'qituvchi",
+  ]);
+
+  function getTeacherProfile(fullName) {
+    const norm = String(fullName || "")
+      .toLowerCase()
+      .replace(/['`’‘ʻʼ]/g, "'");
+    for (const p of TEACHER_PORTRAIT_PROFILES) {
+      if (p.tokens.every((tok) => norm.includes(tok))) return p;
+    }
+    return null;
+  }
+
+  function enrichTeacher(t) {
+    if (!t) return t;
+    const prof = getTeacherProfile(t.full_name);
+    if (!prof) return t;
+    const normSubj = String(t.subject || "").trim().toLowerCase().replace(/['`’‘ʻʼ]/g, "'");
+    return {
+      ...t,
+      photo: t.photo || prof.photo,
+      subject: GENERIC_TEACHER_SUBJECTS.has(normSubj) ? prof.subject : t.subject,
+    };
+  }
+
+  function enrichLeader(p) {
+    if (!p) return p;
+    const prof = getTeacherProfile(p.full_name);
+    if (!prof) return p;
+    return { ...p, photo: p.photo || prof.photo };
+  }
+
   function renderLeadership() {
     const isManager = Boolean(state.user && (state.user.role === "admin" || state.user.role === "director"));
     const grid = document.getElementById("leadership-grid");
-    grid.innerHTML = state.leadership
+    const leaders = state.leadership.map(enrichLeader);
+    const photoItems = leaders
+      .filter((x) => x.photo)
+      .map((x) => ({ image_path: x.photo, title: x.full_name, description: x.position }));
+    grid.innerHTML = leaders
       .map((p) => {
         const extraClass = p.category === "Direktor" ? "is-director" : p.position.toLowerCase().includes("administrator") ? "is-admin" : "";
+        const photoIdx = p.photo ? photoItems.findIndex((item) => item.title === p.full_name) : -1;
+        const avatarHtml = p.photo
+          ? `<div class="leader-avatar has-photo" data-lead-photo="${photoIdx}" title="Rasmni kattalashtirib ko'rish"><img src="${esc(p.photo)}" alt="${esc(p.full_name)}" loading="lazy" /></div>`
+          : `<div class="leader-avatar">${esc(getInitials(p.full_name))}</div>`;
         return `
         <article class="leader-card ${extraClass}">
           <div class="leader-top">
-            <div class="leader-avatar">${esc(getInitials(p.full_name))}</div>
+            ${avatarHtml}
             <div><span class="leader-role-pill">${esc(p.position)}</span><h4 class="leader-name">${esc(p.full_name)}</h4></div>
           </div>
           <p class="leader-bio">${esc(p.bio)}</p>
@@ -2585,10 +2651,14 @@
         </article>`;
       })
       .join("");
+    grid.querySelectorAll("[data-lead-photo]").forEach((el) => {
+      el.addEventListener("click", () => openLightbox(photoItems, Number(el.dataset.leadPhoto)));
+    });
     if (isManager) {
       grid.querySelectorAll("[data-edit-lead]").forEach((btn) => btn.addEventListener("click", () => openEditLeadership(Number(btn.dataset.editLead))));
       grid.querySelectorAll("[data-del-lead]").forEach((btn) => btn.addEventListener("click", () => handleDeleteLeadership(Number(btn.dataset.delLead))));
     }
+    if (currentScript === "reformed") scheduleScriptRefresh();
   }
 
   document.getElementById("open-add-leadership-btn")?.addEventListener("click", () => {
@@ -2645,33 +2715,53 @@
 
   function renderTeachers() {
     const query = teacherSearchInput.value.trim().toLowerCase();
-    const filtered = state.teachers.filter((t) => t.full_name.toLowerCase().includes(query) || t.subject.toLowerCase().includes(query) || t.category.toLowerCase().includes(query));
-    document.getElementById("teachers-count-badge").textContent = `Jami: ${state.school.total_teachers || "43"} nafar • Tizimda: ${state.teachers.length} nafar`;
+    const enrichedAll = state.teachers.map(enrichTeacher);
+    const totalWithPhotos = enrichedAll.filter((t) => Boolean(t.photo)).length;
+    const filtered = enrichedAll.filter(
+      (t) =>
+        t.full_name.toLowerCase().includes(query) ||
+        t.subject.toLowerCase().includes(query) ||
+        t.category.toLowerCase().includes(query)
+    );
+    document.getElementById("teachers-count-badge").textContent = `Jami: ${state.school.total_teachers || "43"} nafar • Rasmli: ${totalWithPhotos} nafar`;
     const isManager = Boolean(state.user && (state.user.role === "admin" || state.user.role === "director"));
     const container = document.getElementById("teachers-list");
     if (!filtered.length) {
-      container.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-soft);">Mos o'qituvchi topilmadi.</div>`;
+      container.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-soft);grid-column:1 / -1;">Mos o'qituvchi topilmadi.</div>`;
       return;
     }
+    const photoItems = filtered
+      .filter((t) => t.photo)
+      .map((t) => ({ image_path: t.photo, title: t.full_name, description: `${t.subject} • ${t.category}` }));
     container.innerHTML = filtered
-      .map(
-        (t, idx) => `
-      <div class="teacher-row">
+      .map((t, idx) => {
+        const photoIdx = t.photo ? photoItems.findIndex((item) => item.image_path === t.photo && item.title === t.full_name) : -1;
+        const isGeneric = t.subject.trim().toLowerCase() === "o'qituvchi";
+        const avatarBlock = t.photo
+          ? `<div class="teacher-photo-wrap" data-teacher-photo="${photoIdx}" title="Rasmni kattalashtirib ko'rish"><img src="${esc(t.photo)}" alt="${esc(t.full_name)}" loading="lazy" /><span class="teacher-num-badge">${idx + 1}</span></div>`
+          : `<div class="teacher-avatar-fallback"><span class="teacher-num-badge">${idx + 1}</span><span>${esc(getInitials(t.full_name))}</span></div>`;
+        return `
+      <div class="teacher-row ${t.photo ? "has-portrait" : ""}">
         <div class="teacher-main">
-          <div class="teacher-num">${idx + 1}</div>
-          <div>
+          ${avatarBlock}
+          <div class="teacher-info">
+            <span class="teacher-subject-pill ${isGeneric ? "is-generic" : ""}">${esc(t.subject)}</span>
             <div class="teacher-name">${esc(t.full_name)}</div>
-            <div class="teacher-meta">${esc(t.subject)} • ${esc(t.category)}${t.experience_years ? ` • ${t.experience_years} yil staj` : ""}${t.phone ? ` • ${esc(t.phone)}` : ""}</div>
+            <div class="teacher-meta">${esc(t.category)}${t.experience_years ? ` • ${t.experience_years} yil staj` : ""}${t.phone ? ` • ${esc(t.phone)}` : ""}</div>
           </div>
         </div>
         ${isManager ? `<div class="teacher-actions"><button type="button" class="btn-outline-sm" data-edit-teacher="${t.id}">Tahrirlash</button><button type="button" class="btn-danger-sm" data-del-teacher="${t.id}">O'chirish</button></div>` : ""}
-      </div>`
-      )
+      </div>`;
+      })
       .join("");
+    container.querySelectorAll("[data-teacher-photo]").forEach((el) => {
+      el.addEventListener("click", () => openLightbox(photoItems, Number(el.dataset.teacherPhoto)));
+    });
     if (isManager) {
       container.querySelectorAll("[data-edit-teacher]").forEach((btn) => btn.addEventListener("click", () => openEditTeacher(Number(btn.dataset.editTeacher))));
       container.querySelectorAll("[data-del-teacher]").forEach((btn) => btn.addEventListener("click", () => handleDeleteTeacher(Number(btn.dataset.delTeacher))));
     }
+    if (currentScript === "reformed") scheduleScriptRefresh();
   }
 
   document.getElementById("open-add-teacher-btn").addEventListener("click", () => {
@@ -2687,8 +2777,9 @@
   });
 
   function openEditTeacher(id) {
-    const t = state.teachers.find((x) => x.id === id);
-    if (!t) return;
+    const raw = state.teachers.find((x) => x.id === id);
+    if (!raw) return;
+    const t = enrichTeacher(raw);
     document.getElementById("teacher-modal-title").textContent = "O'qituvchi ma'lumotini tahrirlash";
     document.getElementById("tf-id").value = String(t.id);
     document.getElementById("tf-fullname").value = t.full_name;
