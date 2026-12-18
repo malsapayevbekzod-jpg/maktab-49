@@ -2587,6 +2587,16 @@
     { tokens: ["iskandarova", "inabat"], photo: "t_iskandarova_i.jpg", subject: "Huquq fani o'qituvchisi" },
     { tokens: ["iskandarov", "xusin"], photo: "t_iskandarov_xus.jpg", subject: "Fizika fani o'qituvchisi" },
     { tokens: ["iskandarov", "mansurbek"], photo: "t_iskandarov_m.jpg", subject: "Jismoniy tarbiya fani o'qituvchisi" },
+    { tokens: ["iskandarov", "ravshanbek"], photo: "t_iskandarov_r.jpg", subject: "Jismoniy tarbiya fani o'qituvchisi" },
+    { tokens: ["qaribayev", "azizbek"], photo: "t_qaribayev_a.jpg", subject: "Geografiya fani o'qituvchisi" },
+    { tokens: ["karimboyev", "azizbek"], photo: "t_qaribayev_a.jpg", subject: "Geografiya fani o'qituvchisi" },
+    { tokens: ["ибрагимова", "мухлиса"], photo: "t_ibragimova_m.jpg", subject: "Rus tili fani o'qituvchisi" },
+    { tokens: ["ibragimova", "muxlisa"], photo: "t_ibragimova_m.jpg", subject: "Rus tili fani o'qituvchisi" },
+    { tokens: ["iskandarova", "nazakat"], photo: "t_iskandarova_n.jpg", subject: "Boshlang'ich ta'lim o'qituvchisi" },
+    { tokens: ["yusupova", "bibisara"], photo: "t_yusupova_b.jpg", subject: "Boshlang'ich ta'lim o'qituvchisi" },
+    { tokens: ["reimov", "rustam"], photo: "t_reimov_r.jpg", subject: "Boshlang'ich ta'lim o'qituvchisi" },
+    { tokens: ["alimov", "elyor"], photo: "t_alimov_e.jpg", subject: "Direktor" },
+    { tokens: ["matsapayev", "bekzod"], photo: "t_matsapayev_b.jpg", subject: "Tizim administratori" },
   ];
 
   const GENERIC_TEACHER_SUBJECTS = new Set([
